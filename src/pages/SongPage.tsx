@@ -309,6 +309,28 @@ export function SongPage() {
           {song.tuning && <span className="fact">Stimmung <b>{song.tuning}</b></span>}
         </div>
 
+        {(versions.length > 1 || song.notes || capoHint) && (
+          <a href="#song-extras" className="extras-link" onClick={(e) => { e.preventDefault(); document.getElementById('song-extras')?.scrollIntoView({ behavior: 'smooth' }) }}>
+            {versions.length > 1 ? `${versions.length} Versionen · ` : ''}Hinweise & Lernstatus ↓
+          </a>
+        )}
+      </header>
+
+      {showChords && chords.length > 0 && (
+        <section className="diagrams" aria-label="Griffbilder">
+          {chords.map((c) => (
+            <ChordDiagram key={c} name={c} lefty={profile.leftHanded} />
+          ))}
+          <span className="diagram-hint muted">Griffbild antippen zum Anhören{simplify && ' · vereinfacht'}</span>
+        </section>
+      )}
+
+      <article className="song-body">
+        <SongContent song={song} transpose={offset} mapChord={mapChord} player={player} onChordClick={playChord} />
+      </article>
+
+      <section className="song-extras" id="song-extras" aria-label="Zum Song">
+        <h2>Zum Song</h2>
         <div className="status-row">
           <button className={'btn status-btn' + (status === 'learning' ? ' active learning' : '')} onClick={() => markStatus('learning')} aria-pressed={status === 'learning'}>
             ✎ Übe ich
@@ -343,20 +365,7 @@ export function SongPage() {
             <button className="link" onClick={() => setCapo(capoHint.capo)}>Übernehmen</button>
           </p>
         )}
-      </header>
-
-      {showChords && chords.length > 0 && (
-        <section className="diagrams" aria-label="Griffbilder">
-          {chords.map((c) => (
-            <ChordDiagram key={c} name={c} lefty={profile.leftHanded} />
-          ))}
-          <span className="diagram-hint muted">Griffbild antippen zum Anhören{simplify && ' · vereinfacht'}</span>
-        </section>
-      )}
-
-      <article className="song-body">
-        <SongContent song={song} transpose={offset} mapChord={mapChord} player={player} onChordClick={playChord} />
-      </article>
+      </section>
 
       <footer className="song-end">
         {activeList && listPos >= 0 && listPos < listIds.length - 1 ? (

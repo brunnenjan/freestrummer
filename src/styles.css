@@ -765,3 +765,9 @@ kbd { font-family: var(--mono); font-size: 0.8rem; padding: 1px 6px; border: 1px
   .toolbar > * { flex-shrink: 0; }
 }
 .home-bottom { margin: 8px 0 20px; }
+.extras-link { display: inline-block; font-size: 0.85rem; margin-top: 2px; text-decoration: none; }
+.extras-link:hover { text-decoration: underline; }
+.song-extras { border-top: 1px solid var(--border); padding: 20px 0 8px; scroll-margin-top: calc(var(--header-h) + 70px); }
+.song-extras h2 { font-size: 1.15rem; margin: 0 0 10px; }
+.song-extras .song-notes { margin-top: 12px; }
+@media print { .song-extras { display: none !important; } }
