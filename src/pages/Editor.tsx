@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import type { Difficulty, Song, SongType } from '../types'
 import { DIFFICULTIES, DIFFICULTY_LABEL, TYPE_LABEL } from '../types'
-import { useAllSongs } from '../lib/songs'
+import { groupOf, useAllSongs } from '../lib/songs'
 import { slugify } from '../lib/storage'
 import { SongContent } from '../components/SongContent'
 import { ChordDiagram } from '../components/ChordDiagram'
@@ -46,7 +46,15 @@ export function Editor() {
   const navigate = useNavigate()
   const { all, custom } = useAllSongs()
   const existing = id ? custom.songs.find((s) => s.id === id) : undefined
-  const [song, setSong] = useState<Song>(() => existing ?? empty())
+  // /neu?von=<id>: Kopie eines Bibliothek-Songs, z. B. um den eigenen Text zu einem Akkord-Chart einzufügen
+  const [params] = useSearchParams()
+  const from = !id ? all.find((s) => s.id === params.get('von')) : undefined
+  const [song, setSong] = useState<Song>(() => {
+    if (existing) return existing
+    if (!from) return empty()
+    const { id: _id, chordsOnly: _c, custom: _cu, updatedAt: _u, ...rest } = from
+    return { ...rest, id: '', group: groupOf(from), version: 'Mit eigenem Text' }
+  })
   const [error, setError] = useState('')
   const [info, setInfo] = useState('')
 
@@ -99,7 +107,14 @@ export function Editor() {
   return (
     <main className="page editor">
       <div className="editor-head">
-        <h1>{existing ? 'Tab bearbeiten' : 'Eigenen Tab anlegen'}</h1>
+        <h1>{existing ? 'Tab bearbeiten' : from ? `Eigene Version: ${from.title}` : 'Eigenen Tab anlegen'}</h1>
+        {from?.chordsOnly && (
+          <p className="info-box">
+            ✍️ <b>Text einfügen:</b> Kopiere den Liedtext aus deinem Songbuch oder einer lizenzierten Quelle und setze die Akkorde in eckigen
+            Klammern davor, z. B. <code>[G]Text [D]weiter</code> – oder füge ein Blatt im Format „Akkordzeile über Textzeile“ ein, das wird
+            automatisch erkannt. Deine Version bleibt nur in diesem Browser und erscheint auf der Songseite als weitere Version.
+          </p>
+        )}
         <p className="muted">Wird nur in diesem Browser gespeichert. Über „Exportieren“ in der Übersicht kannst du eine Sicherung als JSON herunterladen.</p>
       </div>
 

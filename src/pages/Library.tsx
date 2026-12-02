@@ -217,6 +217,8 @@ export function Library() {
         </section>
         <section className="home-card tools">
           <h2>Werkzeuge</h2>
+          <Link to="/tipps" className="tool-link">🌱 Tipps für Einsteiger</Link>
+          <Link to="/singen" className="tool-link">🎤 Songs für deine Stimme</Link>
           <Link to="/akkorde" className="tool-link">🎼 Akkord-Lexikon</Link>
           <Link to="/stimmen" className="tool-link">🎚 Stimmgerät</Link>
           <Link to="/suche" className="tool-link">🔎 Suche nach Interpret, Song & Akkord</Link>

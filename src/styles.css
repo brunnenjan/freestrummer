@@ -813,3 +813,22 @@ kbd { font-family: var(--mono); font-size: 0.8rem; padding: 1px 6px; border: 1px
   .sing-list .song-meta { flex-direction: column; align-items: flex-end; }
 }
 @media print { .voice-hint { display: none; } }
+
+/* Tonart-Auswahl & Griffbild-Popup */
+.key-select select { padding: 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-family: var(--mono); font-weight: 600; min-width: 4.5em; }
+.chord-pop.popover { position: fixed; right: auto; bottom: auto; height: auto; max-height: none; transform: translateX(-50%); min-width: 0; width: auto; display: flex; flex-direction: column; padding: 8px 10px; z-index: 60; align-items: center; text-align: center; }
+.chord-pop .chord-diagram { width: 96px; }
+.chord-pop p { margin: 0; font-size: 0.8rem; }
+@media print { .chord-pop { display: none !important; } }
+.chart-note { margin: 10px 0 0; font-size: 0.88rem; color: var(--muted); }
+.info-box { padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); font-size: 0.9rem; line-height: 1.5; }
+
+/* Einsteiger-Tipps */
+.song-tips { margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.song-tips summary { cursor: pointer; font-weight: 600; }
+.song-tips ul { margin: 10px 0; padding-left: 0; list-style: none; display: grid; gap: 8px; }
+.song-tips li { line-height: 1.45; }
+.tips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 18px; }
+.tip-card { padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.tip-card h2 { margin: 0 0 8px; font-size: 1.05rem; }
+.tip-card ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; line-height: 1.45; }

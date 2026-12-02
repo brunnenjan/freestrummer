@@ -28,6 +28,10 @@ npm run build    # Produktions-Build nach dist/
 - **Akkord-Lexikon** (`/akkorde`): alle Griffe mit Griffbild, zum Anhören antippen, „kann ich“ markieren, Songs pro Akkord.
 - **Pro-Werkzeuge in der Songansicht**: Kapodaster mit Vorschlag für die leichtesten Griffe, Akkorde vereinfachen (`S`), Akkorde im Text antippen zum Anhören, Linkshänder-Griffbilder, Druckansicht / PDF, Tastenkürzel-Hilfe (`?`).
 - **Stimmgerät** (`/stimmen`): per Mikrofon mit Cent-Anzeige, Referenztöne, alternative Stimmungen (Drop D, DADGAD, Open G, Halbton tiefer), Kammerton einstellbar.
+- **Tonart wählen**: In der Songansicht direkt die Zieltonart aus einer Liste wählen (−6 … +6 Halbtöne) oder mit −/+ bzw. `[`/`]` schrittweise transponieren.
+- **Akkorde antippen**: Jeder Akkord im Text öffnet ein kleines Griffbild und erklingt.
+- **Eigener Text zu Akkord-Charts**: „✍️ Eigenen Text einfügen“ kopiert den Chart in den Editor (`/neu?von=<id>`). Dort fügt man den Text aus dem eigenen Songbuch ein; die Version bleibt lokal und erscheint als weitere Version des Songs.
+- **Tipps für Einsteiger** (`/tipps`): Griffbilder lesen, erste Akkorde, Wechsel- und Rhythmus-Training, Singen & Spielen. Auf jeder Songseite zusätzlich „Tipps für diesen Song“ (neue und schwere Griffe, Vereinfachen/Kapo, Wechsel-Übung, Start-Tempo).
 - **Editor**: erkennt eingefügte Tabs und das übliche Format „Akkordzeile über Textzeile“ automatisch.
 - Hell-/Dunkel-Modus, für Handy optimiert, offline nutzbar (Service Worker im Produktions-Build).
 

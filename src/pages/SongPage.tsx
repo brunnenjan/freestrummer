@@ -13,6 +13,7 @@ import { useTabPlayer } from '../lib/useTabPlayer'
 import { songChords } from '../lib/recommend'
 import { SongContent } from '../components/SongContent'
 import { ChordDiagram } from '../components/ChordDiagram'
+import { songTips } from '../lib/tips'
 import { DifficultyBadge } from '../components/DifficultyBadge'
 import { Metronome } from '../components/Metronome'
 import { ListMenu } from '../components/ListMenu'
@@ -45,6 +46,7 @@ export function SongPage() {
   const [capo, setCapo] = useState(baseCapo)
   const [viewMenu, setViewMenu] = useState(false)
   const [help, setHelp] = useState(false)
+  const [chordPop, setChordPop] = useState<{ name: string; x: number; y: number } | null>(null)
   const { playing, setPlaying, toggle } = useAutoScroll(speed)
 
   // Tab-Player
@@ -102,6 +104,24 @@ export function SongPage() {
     const r = el.getBoundingClientRect()
     if (r.top < 140 || r.bottom > window.innerHeight - 40) el.scrollIntoView({ block: 'center', behavior: 'smooth' })
   }, [player.system, player.playing])
+
+  useEffect(() => {
+    if (!chordPop) return
+    const close = (e: Event) => {
+      const t = e.target as HTMLElement
+      if (e.type === 'mousedown' && (t.closest?.('.chord-pop') || t.closest?.('button.chord'))) return
+      setChordPop(null)
+    }
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setChordPop(null)
+    document.addEventListener('mousedown', close)
+    window.addEventListener('scroll', close, { passive: true })
+    window.addEventListener('keydown', key)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      window.removeEventListener('scroll', close)
+      window.removeEventListener('keydown', key)
+    }
+  }, [chordPop])
 
   useEffect(() => {
     if (!viewMenu) return
@@ -178,12 +198,19 @@ export function SongPage() {
     if (s === 'mastered') addChords(songChords(song))
   }
 
-  const playChord = (c: string) => {
+  const playChord = (c: string, el?: HTMLElement) => {
     const shape = shapeFor(c)
     if (shape) strum(shape.frets)
+    if (el) {
+      const r = el.getBoundingClientRect()
+      setChordPop({ name: c, x: Math.min(Math.max(r.left + r.width / 2, 70), window.innerWidth - 70), y: r.bottom + 6 })
+    }
   }
 
   const versions = versionsOf(all, song)
+  const tips = songTips(song, chords, { capoHint: capoHint && capoHint.easy > 0 ? capoHint : null, known: profile.onboarded ? profile.knownChords : [] })
+  // Tonarten −6 … +6 plus die aktuelle, falls weiter weg
+  const keyOptions = [...new Set([...Array.from({ length: 13 }, (_, i) => i - 6), transpose])].sort((a, b) => a - b)
   const soundingKey = song.key ? (song.type === 'chords' ? transposeKey(song.key, transpose + baseCapo) : song.key) : ''
   const shapeKey = song.key && capo ? transposeKey(song.key, offset) : ''
 
@@ -212,9 +239,21 @@ export function SongPage() {
           <div className="tb-group">
             <span className="tb-label">Ton</span>
             <button className="btn icon" onClick={() => setTranspose((t) => t - 1)} aria-label="Halbton tiefer" title="Halbton tiefer ([)">−</button>
-            <button className="btn transpose-val" onClick={() => setTranspose(0)} title="Transponieren zurücksetzen">
-              {transpose > 0 ? `+${transpose}` : transpose}
-            </button>
+            {song.key ? (
+              <label className="key-select" title="Tonart wählen (transponieren)">
+                <select value={transpose} onChange={(e) => setTranspose(Number(e.target.value))} aria-label="Tonart">
+                  {keyOptions.map((t) => (
+                    <option key={t} value={t}>
+                      {transposeKey(song.key!, t + baseCapo)}{t === 0 ? ' (Original)' : ` (${t > 0 ? '+' : ''}${t})`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <button className="btn transpose-val" onClick={() => setTranspose(0)} title="Transponieren zurücksetzen">
+                {transpose > 0 ? `+${transpose}` : transpose}
+              </button>
+            )}
             <button className="btn icon" onClick={() => setTranspose((t) => t + 1)} aria-label="Halbton höher" title="Halbton höher (])">+</button>
             <label className="capo-select" title="Kapodaster">
               <select value={capo} onChange={(e) => setCapo(Number(e.target.value))} aria-label="Kapodaster-Bund">
@@ -331,6 +370,13 @@ export function SongPage() {
           {song.chordsOnly && <span className="tag tag-chartonly" title="Urheberrechtlich geschützter Song: nur Akkorde, Ablauf und Rhythmus – den Text kennst du oder findest ihn in lizenzierten Quellen.">Akkord-Chart ohne Text</span>}
         </div>
 
+        {song.chordsOnly && (
+          <p className="chart-note">
+            Akkord-Chart ohne Liedtext (urheberrechtlich geschützt).{' '}
+            <Link to={`/neu?von=${song.id}`}>✍️ Eigenen Text einfügen</Link> – z. B. aus deinem Songbuch; bleibt nur in deinem Browser.
+          </p>
+        )}
+
         {voiceFit && (
           <div className={'voice-hint' + (voiceFit.fits ? '' : ' warn')}>
             <span>
@@ -366,10 +412,27 @@ export function SongPage() {
 
       <article className="song-body">
         <SongContent song={song} transpose={offset} mapChord={mapChord} player={player} onChordClick={playChord} />
+        {chordPop && (
+          <div className="chord-pop popover" style={{ left: chordPop.x, top: Math.min(chordPop.y, window.innerHeight - 190) }} role="dialog" aria-label={`Griffbild ${chordPop.name}`}>
+            <ChordDiagram name={chordPop.name} lefty={profile.leftHanded} />
+            {!shapeFor(chordPop.name) && <p className="muted small">Kein Griffbild vorhanden</p>}
+            {simplifyChord(chordPop.name) !== chordPop.name && (
+              <p className="muted small">Einfacher: <b>{simplifyChord(chordPop.name)}</b></p>
+            )}
+          </div>
+        )}
       </article>
 
       <section className="song-extras" id="song-extras" aria-label="Zum Song">
         <h2>Zum Song</h2>
+
+        {tips.length > 0 && (
+          <details className="song-tips" open={song.difficulty === 'beginner' || profile.level === 'beginner'}>
+            <summary>🌱 Tipps für diesen Song</summary>
+            <ul>{tips.map((t) => <li key={t.text}><span aria-hidden>{t.icon}</span> {t.text}</li>)}</ul>
+            <Link to="/tipps" className="link">Alle Einsteiger-Tipps →</Link>
+          </details>
+        )}
         <div className="status-row">
           <button className={'btn status-btn' + (status === 'learning' ? ' active learning' : '')} onClick={() => markStatus('learning')} aria-pressed={status === 'learning'}>
             ✎ Übe ich

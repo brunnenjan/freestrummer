@@ -10,7 +10,7 @@ interface Props {
   transpose?: number
   mapChord?: (chord: string) => string
   player?: TabPlayer
-  onChordClick?: (chord: string) => void
+  onChordClick?: (chord: string, el: HTMLElement) => void
 }
 
 export function SongContent({ song, transpose = 0, mapChord, player, onChordClick }: Props) {
@@ -27,7 +27,7 @@ function ChordSheet({
   source: string
   transpose: number
   mapChord?: (c: string) => string
-  onChordClick?: (c: string) => void
+  onChordClick?: (c: string, el: HTMLElement) => void
 }) {
   const lines = useMemo(() => parseChordSheet(source, transpose, mapChord), [source, transpose, mapChord])
   return (
@@ -56,7 +56,7 @@ function ChordSheet({
                   <span key={j} className="seg">
                     {hasChords &&
                       (seg.chord && onChordClick ? (
-                        <button type="button" className="chord" onClick={() => onChordClick(seg.chord!)} title={`${seg.chord} anhören`}>
+                        <button type="button" className="chord" onClick={(e) => onChordClick(seg.chord!, e.currentTarget)} title={`${seg.chord}: Griffbild & Klang`}>
                           {seg.chord}
                         </button>
                       ) : (

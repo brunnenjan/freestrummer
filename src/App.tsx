@@ -4,6 +4,7 @@ import { Search } from './pages/Search'
 import { ListDetail, Lists } from './pages/Lists'
 import { ForYou } from './pages/ForYou'
 import { Sing } from './pages/Sing'
+import { Tips } from './pages/Tips'
 import { ChordLibrary } from './pages/ChordLibrary'
 import { Tuner } from './pages/Tuner'
 import { Library } from './pages/Library'
@@ -48,6 +49,7 @@ export default function App() {
           <NavLink to="/akkorde">Akkorde</NavLink>
           <NavLink to="/listen">Listen</NavLink>
           <NavLink to="/stimmen">Stimmen</NavLink>
+          <NavLink to="/tipps">Tipps</NavLink>
           <NavLink to="/neu" className="nav-new">+ Tab</NavLink>
           <ThemeToggle />
         </nav>
@@ -58,19 +60,25 @@ export default function App() {
         <Route path="/suche" element={<Search />} />
         <Route path="/fuer-dich" element={<ForYou />} />
         <Route path="/singen" element={<Sing />} />
+        <Route path="/tipps" element={<Tips />} />
         <Route path="/akkorde" element={<ChordLibrary />} />
         <Route path="/stimmen" element={<Tuner />} />
         <Route path="/listen" element={<Lists />} />
         <Route path="/listen/:id" element={<ListDetail />} />
-        <Route path="/neu" element={<Editor key="new" />} />
+        <Route path="/neu" element={<NewEditor />} />
         <Route path="/bearbeiten/:id" element={<EditorWithKey />} />
         <Route path="*" element={<Library />} />
       </Routes>
       <footer className="site-footer">
-        Saitenblatt · nur gemeinfreie Songs und eigene Arrangements · eigene Tabs bleiben lokal in deinem Browser
+        Saitenblatt · gemeinfreie Songs, eigene Arrangements und Akkord-Charts · eigene Tabs bleiben lokal in deinem Browser
       </footer>
     </HashRouter>
   )
+}
+
+function NewEditor() {
+  const { search } = useLocation()
+  return <Editor key={'new' + search} />
 }
 
 function EditorWithKey() {
