@@ -22,6 +22,20 @@ export interface Song {
   group?: string
   /** Kurzer Name der Version, z. B. "Einfache Akkorde" oder "Fingerstyle-Solo" */
   version?: string
+  /** Ein oder mehrere Genres aus GENRES */
+  genre?: Genre[]
+  /** Album (Pop) bzw. Sammlung/Liederbuch (Traditionals, Klassik) */
+  album?: string
+  /** Erscheinungs- bzw. Entstehungsjahr (ungefähr) */
+  year?: number
+  /**
+   * Melodie-Umfang der Gesangsstimme in der notierten Tonart (wissenschaftliche Notation),
+   * z. B. ['D4', 'D5']. Männer singen notierte Melodien üblicherweise eine Oktave tiefer –
+   * das berücksichtigt die Stimm-Logik automatisch.
+   */
+  vocalRange?: [string, string]
+  /** Akkord-Chart ohne Liedtext (urheberrechtlich geschützte Songs) */
+  chordsOnly?: boolean
   /** Kurze Hinweise zum Spielen (Anschlag, Picking, Tempo …) */
   notes?: string
   /** Akkordblatt im ChordPro-Stil ([Am]Text) oder ASCII-Tab */
@@ -30,6 +44,28 @@ export interface Song {
   custom?: boolean
   updatedAt?: number
 }
+
+export const GENRES = [
+  'Pop',
+  'Rock',
+  'Folk',
+  'Singer-Songwriter',
+  'Country',
+  'Blues',
+  'Soul',
+  'Reggae',
+  'Indie',
+  'Gospel & Spiritual',
+  'Irish & Celtic',
+  'Shanty',
+  'Volkslied',
+  'Weihnachten',
+  'Kinderlied',
+  'Klassik',
+  'Flamenco & Spanisch',
+  'Etüde',
+] as const
+export type Genre = (typeof GENRES)[number]
 
 export const DIFFICULTIES: Difficulty[] = ['beginner', 'intermediate', 'advanced']
 

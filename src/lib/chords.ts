@@ -60,6 +60,10 @@ const OPEN: Record<string, Shape> = {
   Dm: { frets: [-1, -1, 0, 2, 3, 1] },
   Dm7: { frets: [-1, -1, 0, 2, 1, 1] },
   Dsus4: { frets: [-1, -1, 0, 2, 3, 3] },
+  D7sus4: { frets: [-1, -1, 0, 2, 1, 3] },
+  'D6add9/F#': { frets: [2, 0, 0, 2, 0, 0] },
+  Cadd9: { frets: [-1, 3, 2, 0, 3, 0] },
+  A7sus4: { frets: [-1, 0, 2, 0, 3, 0] },
   Dsus2: { frets: [-1, -1, 0, 2, 3, 0] },
   E: { frets: [0, 2, 2, 1, 0, 0] },
   E7: { frets: [0, 2, 0, 1, 0, 0] },
@@ -134,6 +138,7 @@ function movable(form: number[], rootFret: number): Shape {
 
 /** Liefert ein Griffbild für einen Akkordnamen oder null, wenn keiner bekannt ist. */
 export function shapeFor(chord: string): Shape | null {
+  if (OPEN[chord]) return OPEN[chord] // feste Griffe inkl. Basston, z. B. D6add9/F#
   const n = normalize(chord)
   if (!n) return null
   // Enharmonische Schreibweisen für offene Griffe prüfen

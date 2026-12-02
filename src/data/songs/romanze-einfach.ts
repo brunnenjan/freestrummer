@@ -6,6 +6,8 @@ const song: Song = {
   artist: "Anonym (19. Jh.)",
   difficulty: 'beginner',
   type: 'tab',
+  genre: ['Klassik', 'Flamenco & Spanisch'],
+  album: 'Romance Anónimo (19. Jh.)',
   group: 'romanze',
   version: "Nur Melodie",
   key: "Em",

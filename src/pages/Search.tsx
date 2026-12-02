@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Difficulty, SongType } from '../types'
-import { DIFFICULTIES, DIFFICULTY_LABEL, TYPE_LABEL } from '../types'
+import { DIFFICULTIES, DIFFICULTY_LABEL, GENRES, TYPE_LABEL } from '../types'
+import { fitSong, voiceRange } from '../lib/voice'
 import { DifficultyBadge } from '../components/DifficultyBadge'
 import { artistName, groupSongs, matches, norm, useAllSongs } from '../lib/songs'
 import { songChords, missingChords } from '../lib/recommend'
@@ -22,8 +23,13 @@ export function Search() {
   const desc = params.get('dir') === 'desc'
   const chordFilter = (params.get('akkorde') ?? '').split(',').map((c) => c.trim()).filter(Boolean).map(canonical)
   const chordMode = params.get('modus') === 'nur' ? 'nur' : 'alle'
+  const genre = params.get('genre') ?? ''
+  const album = params.get('album') ?? ''
+  const voiceOnly = params.get('stimme') === '1'
   const [chordInput, setChordInput] = useState('')
+  const [allArtists, setAllArtists] = useState(false)
   const { profile } = useProfile()
+  const myRange = voiceRange(profile)
 
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params)
@@ -39,6 +45,20 @@ export function Search() {
       counts.set(a, (counts.get(a) ?? 0) + 1)
     }
     return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0], 'de'))
+  }, [all])
+
+  // Standard: die 12 Interpreten mit den meisten Songs (plus der gerade gewählte), alphabetisch
+  const shownArtists = useMemo(() => {
+    if (allArtists) return artists
+    const top = new Set([...artists].sort((x, y) => y[1] - x[1]).slice(0, 12).map(([a]) => a))
+    return artists.filter(([a]) => top.has(a) || (artist && norm(a) === norm(artist)))
+  }, [artists, allArtists, artist])
+
+  const albums = useMemo(() => [...new Set(all.map((s) => s.album).filter(Boolean) as string[])].sort((a, b) => a.localeCompare(b, 'de')), [all])
+  const genreCounts = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const g of groupSongs(all)) for (const x of new Set(g.versions.flatMap((v) => v.genre ?? []))) m.set(x, (m.get(x) ?? 0) + 1)
+    return m
   }, [all])
 
   const allChords = useMemo(() => {
@@ -76,7 +96,10 @@ export function Search() {
         (!type || s.type === type) &&
         (!artist || matches(s.artist, artist)) &&
         (!title || matches(s.title, title)) &&
-        (!q || matches(`${s.title} ${s.artist} ${s.key ?? ''} ${s.version ?? ''}`, q)) &&
+        (!q || matches(`${s.title} ${s.artist} ${s.key ?? ''} ${s.version ?? ''} ${s.album ?? ''} ${s.year ?? ''} ${(s.genre ?? []).join(' ')}`, q)) &&
+        (!genre || (s.genre ?? []).includes(genre as never)) &&
+        (!album || matches(s.album ?? '', album)) &&
+        (!voiceOnly || !!fitSong(s, myRange)?.fits) &&
         chordOk(s),
     )
     const groups = groupSongs(songs)
@@ -91,7 +114,7 @@ export function Search() {
     if (desc) groups.reverse()
     return groups
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [all, q, artist, title, level, type, sort, desc, params.get('akkorde'), chordMode])
+  }, [all, q, artist, title, level, type, sort, desc, params.get('akkorde'), chordMode, genre, album, voiceOnly, myRange?.[0], myRange?.[1]])
 
   const sortBy = (key: SortKey) => {
     const next = new URLSearchParams(params)
@@ -102,7 +125,7 @@ export function Search() {
   }
   const arrow = (key: SortKey) => (sort === key ? (desc ? ' ↓' : ' ↑') : '')
   const versionCount = rows.reduce((n, g) => n + g.versions.length, 0)
-  const anyFilter = q || artist || title || level || type || chordFilter.length
+  const anyFilter = q || artist || title || level || type || chordFilter.length || genre || album || voiceOnly
 
   return (
     <main className="page search-page">
@@ -124,6 +147,13 @@ export function Search() {
         <label className="field grow">
           Song
           <input value={title} onChange={(e) => set('song', e.target.value)} placeholder="z. B. Amazing Grace" />
+        </label>
+        <label className="field grow">
+          Album / Sammlung
+          <input list="album-list" value={album} onChange={(e) => set('album', e.target.value)} placeholder="z. B. Olney Hymns …" />
+          <datalist id="album-list">
+            {albums.map((a) => <option key={a} value={a} />)}
+          </datalist>
         </label>
         <label className="field grow">
           Alles durchsuchen
@@ -192,14 +222,30 @@ export function Search() {
               </button>
             ))}
           </div>
+          {myRange ? (
+            <button className={'chip' + (voiceOnly ? ' active' : '')} onClick={() => set('stimme', voiceOnly ? '' : '1')} title="Nur Songs, deren Melodie (ggf. transponiert) in deinen Stimmbereich passt">
+              🎤 Passt zu meiner Stimme
+            </button>
+          ) : (
+            <Link to="/singen" className="chip">🎤 Stimme festlegen</Link>
+          )}
           {anyFilter && (
             <button className="link" onClick={() => setParams(new URLSearchParams(), { replace: true })}>Zurücksetzen</button>
           )}
         </div>
       </div>
 
+      <div className="chips genre-chips" aria-label="Genre">
+        <button className={'chip small' + (!genre ? ' active' : '')} onClick={() => set('genre', '')}>Alle Genres</button>
+        {GENRES.filter((g) => genreCounts.has(g)).map((g) => (
+          <button key={g} className={'chip small' + (genre === g ? ' active' : '')} onClick={() => set('genre', genre === g ? '' : g)}>
+            {g} <span className="count">{genreCounts.get(g)}</span>
+          </button>
+        ))}
+      </div>
+
       <div className="artist-index" aria-label="Interpreten">
-        {artists.map(([a, n]) => (
+        {shownArtists.map(([a, n]) => (
           <button
             key={a}
             className={'chip small' + (norm(artist) === norm(a) ? ' active' : '')}
@@ -208,6 +254,11 @@ export function Search() {
             {a} <span className="count">{n}</span>
           </button>
         ))}
+        {artists.length > 12 && (
+          <button className="link" onClick={() => setAllArtists((v) => !v)}>
+            {allArtists ? 'Weniger' : `Alle ${artists.length} Interpreten`}
+          </button>
+        )}
       </div>
 
       <p className="muted result-count">
@@ -234,6 +285,18 @@ export function Search() {
                 </td>
                 <td className="col-title">
                   <Link to={`/song/${g.versions[0].id}`}>{g.title}</Link>
+                  {(g.versions[0].album || g.versions[0].genre?.length) && (
+                    <span className="row-sub">
+                      {g.versions[0].album && (
+                        <button className="link-plain" onClick={() => set('album', g.versions[0].album!)} title="Nur dieses Album">
+                          {g.versions[0].album}{g.versions[0].year && !g.versions[0].album.includes(String(g.versions[0].year)) ? ` · ${g.versions[0].year}` : ''}
+                        </button>
+                      )}
+                      {g.versions[0].genre?.slice(0, 2).map((x) => (
+                        <button key={x} className="link-plain genre-mini" onClick={() => set('genre', x)}>{x}</button>
+                      ))}
+                    </span>
+                  )}
                 </td>
                 <td className="col-versions">
                   {g.versions.map((v) => (

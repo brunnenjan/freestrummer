@@ -6,6 +6,7 @@ import { useAutoScroll } from '../lib/useAutoScroll'
 import { useLocalSetting } from '../lib/storage'
 import { useProfile, useStats } from '../lib/profile'
 import { chordsInSheet, chordsInTab } from '../lib/parse'
+import { fitSong, fmtSemis, keyAfter, midiToNote, voiceRange } from '../lib/voice'
 import { bestCapo, shapeFor, simplifyChord, transposeKey } from '../lib/chords'
 import { strum } from '../lib/audio'
 import { useTabPlayer } from '../lib/useTabPlayer'
@@ -61,9 +62,19 @@ export function SongPage() {
 
   const viewRef = useRef<HTMLDivElement>(null)
 
+  /** Tonart ändern und – wenn möglich – den Kapo mitschieben, damit die Griffe gleich bleiben */
+  const applyTranspose = (t: number) => {
+    setTranspose(t)
+    if (song?.type !== 'chords') return
+    const c = (song.capo ?? 0) + t
+    setCapo(c >= 0 && c <= 9 ? c : song.capo ?? 0)
+  }
+
   useEffect(() => {
-    setTranspose(0)
+    const ton = Number(params.get('ton'))
     setCapo(song?.capo ?? 0)
+    if (Number.isInteger(ton) && ton && Math.abs(ton) <= 11) applyTranspose(ton)
+    else setTranspose(0)
     setPlaying(false)
     setLoop(false)
     window.scrollTo({ top: 0 })
@@ -128,6 +139,8 @@ export function SongPage() {
   }, [toggle, setSpeed, setPlaying, setSimplify, player])
 
   const offset = transpose - capo + baseCapo
+  const myRange = voiceRange(profile)
+  const voiceFit = song && song.type === 'chords' ? fitSong(song, myRange) : null
   const mapChord = simplify ? simplifyChord : undefined
 
   const chords = useMemo(() => {
@@ -307,7 +320,33 @@ export function SongPage() {
           {song.timeSignature && <span className="fact">Takt <b>{song.timeSignature}</b></span>}
           {song.tempo && <span className="fact">Tempo <b>{song.tempo} BPM</b></span>}
           {song.tuning && <span className="fact">Stimmung <b>{song.tuning}</b></span>}
+          {song.genre?.map((g) => (
+            <Link key={g} to={`/suche?genre=${encodeURIComponent(g)}`} className="tag tag-genre">{g}</Link>
+          ))}
+          {song.album && (
+            <Link to={`/suche?album=${encodeURIComponent(song.album)}`} className="fact fact-link">
+              Album <b>{song.album}</b>{song.year && !song.album.includes(String(song.year)) ? ` (${song.year})` : ''}
+            </Link>
+          )}
+          {song.chordsOnly && <span className="tag tag-chartonly" title="Urheberrechtlich geschützter Song: nur Akkorde, Ablauf und Rhythmus – den Text kennst du oder findest ihn in lizenzierten Quellen.">Akkord-Chart ohne Text</span>}
         </div>
+
+        {voiceFit && (
+          <div className={'voice-hint' + (voiceFit.fits ? '' : ' warn')}>
+            <span>
+              🎤 {voiceFit.transpose === transpose
+                ? <>Passt zu deiner Stimme{voiceFit.fits ? '' : ' (so gut es geht)'}{voiceFit.octave < 0 ? ' – eine Oktave tiefer singen' : voiceFit.octave > 0 ? ' – eine Oktave höher singen' : ''}.</>
+                : <>Für deine Stimme{voiceFit.fits ? '' : ' am besten'}: Tonart <b>{keyAfter(song, voiceFit.transpose) || fmtSemis(voiceFit.transpose)}</b> ({fmtSemis(voiceFit.transpose)})
+                  {baseCapo + voiceFit.transpose >= 0 && baseCapo + voiceFit.transpose <= 9 && (
+                    <> – {baseCapo + voiceFit.transpose ? `Kapo ${baseCapo + voiceFit.transpose}` : 'ohne Kapo'}, gleiche Griffe</>
+                  )}</>}
+              {' '}<span className="muted">Melodie {midiToNote(voiceFit.low)}–{midiToNote(voiceFit.high)}</span>
+            </span>
+            {voiceFit.transpose !== transpose && (
+              <button className="btn small" onClick={() => applyTranspose(voiceFit.transpose)}>Übernehmen</button>
+            )}
+          </div>
+        )}
 
         {(versions.length > 1 || song.notes || capoHint) && (
           <a href="#song-extras" className="extras-link" onClick={(e) => { e.preventDefault(); document.getElementById('song-extras')?.scrollIntoView({ behavior: 'smooth' }) }}>

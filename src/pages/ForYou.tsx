@@ -9,6 +9,7 @@ import { recommend, type Rec } from '../lib/recommend'
 import { COMMON_CHORDS, STARTER_CHORDS } from '../lib/chords'
 import { ChordDiagram } from '../components/ChordDiagram'
 import { DifficultyBadge } from '../components/DifficultyBadge'
+import { fitSong, fmtSemis, keyAfter, voiceRange } from '../lib/voice'
 
 const LEVEL_TEXT: Record<Difficulty, string> = {
   beginner: 'Ich lerne gerade die ersten Griffe und einfache Anschläge.',
@@ -182,6 +183,8 @@ function Recommendations({ onEdit }: { onEdit: () => void }) {
         </section>
       )}
 
+      <SingSection />
+
       <Section title="Nächste Herausforderung" hint="Eine Stufe über deinem Level, aber machbar." recs={recs.challenge} />
       <Section title="Das könnte dir auch gefallen" hint="Vom selben Interpreten wie deine Favoriten und Übungsstücke." recs={recs.similar} />
 
@@ -195,5 +198,54 @@ function Recommendations({ onEdit }: { onEdit: () => void }) {
         Tipp: Markiere Songs auf der Songseite mit „Übe ich“ oder „Kann ich“ – die Vorschläge passen sich an, und gelernte Akkorde werden automatisch übernommen.
       </p>
     </main>
+  )
+}
+
+function SingSection() {
+  const { all } = useAllSongs()
+  const { profile } = useProfile()
+  const range = voiceRange(profile)
+  const rows = useMemo(() => {
+    if (!range) return []
+    return all
+      .filter((s) => s.type === 'chords' && s.difficulty !== 'advanced')
+      .map((song) => ({ song, fit: fitSong(song, range) }))
+      .filter((r): r is { song: typeof r.song; fit: NonNullable<typeof r.fit> } => !!r.fit?.fits)
+      .sort((a, b) => Math.abs(a.fit.transpose) - Math.abs(b.fit.transpose))
+      .slice(0, 5)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [all, range?.[0], range?.[1]])
+  return (
+    <section className="group rec-section">
+      <h2 className="group-title">Für deine Stimme</h2>
+      {range ? (
+        <>
+          <p className="muted rec-hint">Diese Songs liegen gut in deiner Stimme – der Link öffnet sie gleich in der passenden Tonart.</p>
+          <ul className="song-list">
+            {rows.map(({ song, fit }) => (
+              <li key={song.id}>
+                <Link to={`/song/${song.id}${fit.transpose ? `?ton=${fit.transpose}` : ''}`} className="song-row rec-row">
+                  <span className="song-main">
+                    <span className="song-title">{song.title}</span>
+                    <span className="song-artist">{song.artist}</span>
+                  </span>
+                  <span className="song-meta">
+                    <span className={'fit-badge ' + (fit.transpose ? 'ok' : 'perfect')}>
+                      {fit.transpose ? `${keyAfter(song, fit.transpose)} (${fmtSemis(fit.transpose)})` : 'Original'}
+                    </span>
+                    <DifficultyBadge level={song.difficulty} compact />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link to="/singen" className="link more">Alle Songs zum Singen →</Link>
+        </>
+      ) : (
+        <p className="muted rec-hint">
+          Leg im Bereich <Link to="/singen">Zum Singen</Link> deine Stimmlage fest – dann zeigt Saitenblatt dir Songs in der passenden Tonart.
+        </p>
+      )}
+    </section>
   )
 }

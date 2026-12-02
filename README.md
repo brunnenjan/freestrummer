@@ -2,7 +2,7 @@
 
 Freie Web-App für Gitarren-Akkordblätter und Fingerstyle-Tabs – sortiert nach Schwierigkeit, mit Auto-Scroll, Transponieren, Griffbildern und einem Editor für eigene Tabs.
 
-Enthalten sind ausschließlich **gemeinfreie Songs** (Traditionals, Volkslieder, Klassik) in **eigenen Arrangements** sowie eigene Etüden. Eigene Tabs der Nutzer:innen werden nur lokal im Browser (localStorage) gespeichert.
+Enthalten sind **gemeinfreie Songs** (Traditionals, Volkslieder, Klassik) in **eigenen Arrangements**, eigene Etüden und **Akkord-Charts zu Pop-Songs** – diese nur mit Akkorden, Ablauf, Rhythmus und Kapo, ohne Liedtext, Melodie oder Tab (siehe „Rechtliches“). Eigene Tabs der Nutzer:innen werden nur lokal im Browser (localStorage) gespeichert.
 
 ## Starten
 
@@ -14,9 +14,10 @@ npm run build    # Produktions-Build nach dist/
 
 ## Funktionen
 
-- **Bibliothek**: gruppiert nach Einsteiger / Fortgeschritten / Profi, Filter nach Schwierigkeit und Art (Akkorde / Fingerstyle), Volltextsuche, Sortierung nach Titel.
+- **Bibliothek**: gruppiert nach Einsteiger / Fortgeschritten / Profi oder nach Genre, Filter nach Schwierigkeit, Art (Akkorde / Fingerstyle) und Genre, Volltextsuche (auch Album und Genre), Sortierung nach Titel.
+- **Zum Singen** (`/singen`): Stimmlage wählen (Bass, Bariton, Tenor, Alt, Mezzo, Sopran – oder eigener Bereich, Töne zum Anhören). Für jeden Song mit hinterlegtem Melodie-Umfang wird die Tonart berechnet, in der er bequem in deiner Stimme liegt (kleinste Transposition, bei Bedarf eine Oktave versetzt). Filter: „Passt ohne Transponieren“, „Passt (auch transponiert)“, „Passt fast“, Level, Genre. Der Link öffnet den Song gleich in der passenden Tonart (`?ton=+2`); auf der Songseite steht ein Hinweis „Für deine Stimme: Tonart A (+2) – Übernehmen“.
 - **Songansicht**: feste Werkzeugleiste mit Auto-Scroll (Leertaste = Play/Pause, `+`/`-` = Tempo, `Esc` = Stopp; hält am Ende an), Schriftgröße, Transponieren (bei Akkordblättern) und Griffbildern aller verwendeten Akkorde.
-- **Suche** (`/suche`): Liste aller Songs mit getrennten Feldern für Interpret und Song, Interpreten-Index, Filter nach Level und Art, sortierbare Spalten. Schnellsuche oben in der Kopfzeile.
+- **Suche** (`/suche`): Liste aller Songs mit getrennten Feldern für Interpret, Song und Album, Genre-Chips, Interpreten-Index, Filter nach Level, Art und „Passt zu meiner Stimme“, sortierbare Spalten. Schnellsuche oben in der Kopfzeile.
 - **Versionen**: Ein Song kann in mehreren Schwierigkeitsstufen vorliegen (z. B. Amazing Grace als Einsteiger-Akkorde, Fingerstyle-Solo und Jazz-Version). Auf der Songseite lässt sich zwischen den Versionen umschalten.
 - **Metronom** in der Songansicht: Start/Stopp (Taste `M`), BPM-Regler, Tap-Tempo, Schläge pro Takt mit betonter Eins, Lautstärke. Startet mit dem Tempo des Songs.
 - **Listen** (`/listen`): Favoriten (♥) und eigene Setlists anlegen, Songs hinzufügen, sortieren, entfernen. „Liste spielen“ blättert mit Vor/Zurück durch die Songs.
@@ -57,6 +58,11 @@ Jeder Song ist eine eigene Datei in `src/data/songs/`. Alle Dateien dort werden 
      capo: 0,                        // optional
      group: 'mein-song',             // optional: gleiche group = Versionen desselben Songs
      version: 'Einfache Akkorde',    // optional: Name dieser Version
+     genre: ['Irish & Celtic', 'Folk'], // optional, Werte aus GENRES in src/types.ts
+     album: 'Volksweise (Irland)',   // optional: Album bzw. Sammlung/Liederbuch
+     year: 1850,                     // optional
+     vocalRange: ['D4', 'E5'],       // optional: tiefster/höchster Melodieton in der notierten Tonart
+     chordsOnly: false,              // true = Akkord-Chart ohne Text (geschützte Songs)
      notes: 'Anschlag: Bass – Akkord – Akkord',
      source: `{c: Strophe 1}
    [G]Hier steht der [C]Text mit [D]Akkorden.`,
@@ -66,6 +72,10 @@ Jeder Song ist eine eigene Datei in `src/data/songs/`. Alle Dateien dort werden 
    ```
 
 2. `npm run dev` – der Song erscheint sofort in der Bibliothek.
+
+### Stimmumfang (`vocalRange`)
+
+Tiefster und höchster Ton der Gesangsmelodie in wissenschaftlicher Notation (C4 = eingestrichenes c), bezogen auf die notierte Tonart (`key`) – ein Kapo wird automatisch dazugerechnet. Melodien werden wie üblich in Frauen-Lage notiert; Männerstimmen singen sie eine Oktave tiefer, das rechnet die App selbst. Songs ohne `vocalRange` erscheinen nicht unter „Zum Singen“.
 
 ### Mehrere Schwierigkeitsstufen eines Songs
 
@@ -93,3 +103,5 @@ Griffe stehen in `src/lib/chords.ts`: offene Griffe in `OPEN`, verschiebbare Bar
 ## Rechtliches zu Inhalten
 
 Bitte nur Songs aufnehmen, deren Melodie **und** Text gemeinfrei sind (in der Regel: Urheber:in seit mehr als 70 Jahren verstorben oder traditionell), und eigene Arrangements schreiben – keine Transkriptionen von Tab-Seiten oder aus Notenausgaben kopieren. Urheberrechtlich geschützte Songs brauchen eine Lizenz. Das gilt auch für „kostenlose“ Tabs auf Tab-Seiten: Das sind meist Abschriften geschützter Songs. Legale Quellen für gemeinfreie Stücke (IMSLP, Mutopia, ClassTab) sind in der Bibliothek verlinkt.
+
+Für **geschützte Pop-Songs** enthält Saitenblatt nur **Akkord-Charts** (`chordsOnly: true`): Abschnitte, Akkordfolgen, Anschlag und Kapo – Akkordfolgen allein sind nicht schutzfähig. Liedtexte, Melodien, Riffs und Tabs dieser Songs dürfen nicht ergänzt werden. Den Text kennt man oder findet ihn in lizenzierten Quellen.

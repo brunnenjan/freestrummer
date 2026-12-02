@@ -3,6 +3,7 @@ import { HashRouter, Link, NavLink, Route, Routes, useLocation, useNavigate, use
 import { Search } from './pages/Search'
 import { ListDetail, Lists } from './pages/Lists'
 import { ForYou } from './pages/ForYou'
+import { Sing } from './pages/Sing'
 import { ChordLibrary } from './pages/ChordLibrary'
 import { Tuner } from './pages/Tuner'
 import { Library } from './pages/Library'
@@ -43,6 +44,7 @@ export default function App() {
           <NavLink to="/" end>Bibliothek</NavLink>
           <NavLink to="/fuer-dich">Für dich</NavLink>
           <NavLink to="/suche">Suche</NavLink>
+          <NavLink to="/singen">Singen</NavLink>
           <NavLink to="/akkorde">Akkorde</NavLink>
           <NavLink to="/listen">Listen</NavLink>
           <NavLink to="/stimmen">Stimmen</NavLink>
@@ -55,6 +57,7 @@ export default function App() {
         <Route path="/song/:id" element={<SongPage />} />
         <Route path="/suche" element={<Search />} />
         <Route path="/fuer-dich" element={<ForYou />} />
+        <Route path="/singen" element={<Sing />} />
         <Route path="/akkorde" element={<ChordLibrary />} />
         <Route path="/stimmen" element={<Tuner />} />
         <Route path="/listen" element={<Lists />} />

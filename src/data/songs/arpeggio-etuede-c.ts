@@ -6,6 +6,8 @@ const song: Song = {
   artist: "Saitenblatt-Studie (im klassischen Stil)",
   difficulty: 'intermediate',
   type: 'tab',
+  genre: ['Etüde'],
+  album: 'Saitenblatt-Studien',
   key: "C",
   timeSignature: '4/4',
   tempo: 80,

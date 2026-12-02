@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Difficulty, Song, SongType } from '../types'
-import { DIFFICULTIES, DIFFICULTY_LABEL, TYPE_LABEL } from '../types'
+import { DIFFICULTIES, DIFFICULTY_LABEL, GENRES, TYPE_LABEL } from '../types'
 import { DifficultyBadge } from '../components/DifficultyBadge'
 import { useAllSongs } from '../lib/songs'
 import { exportSongs, parseImportFile, useLocalSetting } from '../lib/storage'
@@ -9,7 +9,7 @@ import { useLists } from '../lib/lists'
 import { useProfile, useStats } from '../lib/profile'
 import { recommend } from '../lib/recommend'
 
-type SortMode = 'difficulty' | 'title'
+type SortMode = 'difficulty' | 'title' | 'genre'
 
 export function Library() {
   const { all, custom } = useAllSongs()
@@ -35,6 +35,7 @@ export function Library() {
   const [levels, setLevels] = useLocalSetting<Difficulty[]>('filter.levels', [])
   const [type, setType] = useLocalSetting<SongType | 'all'>('filter.type', 'all')
   const [sort, setSort] = useLocalSetting<SortMode>('sort', 'difficulty')
+  const [genre, setGenre] = useLocalSetting<string>('filter.genre', '')
   const [message, setMessage] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -44,13 +45,20 @@ export function Library() {
       (s) =>
         (!levels.length || levels.includes(s.difficulty)) &&
         (type === 'all' || s.type === type) &&
-        (!q || `${s.title} ${s.artist} ${s.key ?? ''}`.toLowerCase().includes(q)),
+        (!genre || (s.genre ?? []).includes(genre as never)) &&
+        (!q || `${s.title} ${s.artist} ${s.key ?? ''} ${s.album ?? ''} ${(s.genre ?? []).join(' ')}`.toLowerCase().includes(q)),
     )
-  }, [all, query, levels, type])
+  }, [all, query, levels, type, genre])
+  const usedGenres = useMemo(() => GENRES.filter((g) => all.some((s) => s.genre?.includes(g))), [all])
 
   const groups = useMemo(() => {
     const byTitle = (a: Song, b: Song) => a.title.localeCompare(b.title, 'de')
     if (sort === 'title') return [{ key: 'all', label: 'Alle Songs A–Z', songs: [...filtered].sort(byTitle) }]
+    if (sort === 'genre') {
+      const out = GENRES.map((g) => ({ key: 'genre:' + g, label: g as string, songs: filtered.filter((s) => s.genre?.[0] === g).sort(byTitle) }))
+      out.push({ key: 'genre:-', label: 'Ohne Genre', songs: filtered.filter((s) => !s.genre?.length).sort(byTitle) })
+      return out.filter((g) => g.songs.length)
+    }
     return DIFFICULTIES.map((d) => ({
       key: d,
       label: DIFFICULTY_LABEL[d],
@@ -79,7 +87,7 @@ export function Library() {
       <section className="hero">
         <h1>Akkorde & Tabs zum Mitspielen</h1>
         <p>
-          Freie Songs aus Volksmusik, Klassik und Tradition – sortiert nach Schwierigkeit, mit Auto-Scroll,
+          Freie Songs aus Folk, Klassik und Tradition plus Akkord-Charts zu Pop-Hits – sortiert nach Schwierigkeit, mit Auto-Scroll,
           Transponieren und Griffbildern. Eigene Tabs bleiben lokal in deinem Browser.
         </p>
       </section>
@@ -88,7 +96,7 @@ export function Library() {
         <input
           type="search"
           className="search"
-          placeholder="Titel, Komponist oder Tonart suchen …"
+          placeholder="Titel, Interpret, Album, Genre oder Tonart …"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Suche"
@@ -119,10 +127,18 @@ export function Library() {
             ))}
           </div>
           <label className="sort">
+            Genre
+            <select value={genre} onChange={(e) => setGenre(e.target.value)}>
+              <option value="">Alle</option>
+              {usedGenres.map((g) => <option key={g} value={g}>{g}</option>)}
+            </select>
+          </label>
+          <label className="sort">
             Sortieren
             <select value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
               <option value="difficulty">nach Schwierigkeit</option>
               <option value="title">nach Titel</option>
+              <option value="genre">nach Genre</option>
             </select>
           </label>
         </div>
@@ -130,14 +146,14 @@ export function Library() {
 
       {groups.length === 0 && (
         <p className="empty">
-          Nichts gefunden. <button className="link" onClick={() => { setQuery(''); setLevels([]); setType('all') }}>Filter zurücksetzen</button>
+          Nichts gefunden. <button className="link" onClick={() => { setQuery(''); setLevels([]); setType('all'); setGenre('') }}>Filter zurücksetzen</button>
         </p>
       )}
 
       {groups.map((g) => (
         <section key={g.key} className="group">
           <h2 className="group-title">
-            {g.key !== 'all' && <DifficultyBadge level={g.key as Difficulty} compact />}
+            {DIFFICULTIES.includes(g.key as Difficulty) && <DifficultyBadge level={g.key as Difficulty} compact />}
             {g.label} <span className="count">{g.songs.length}</span>
           </h2>
           <ul className="song-list">

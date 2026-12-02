@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Difficulty, SongType } from '../types'
+import type { VoiceType } from './voice'
 
 export type SongStatus = 'learning' | 'mastered'
 
@@ -9,6 +10,11 @@ export interface Profile {
   knownChords: string[]
   types: SongType[]
   leftHanded: boolean
+  /** Stimmlage fürs Singen */
+  voice?: VoiceType
+  /** eigener bequemer Bereich, z. B. 'A2' … 'E4' (überschreibt die Stimmlage) */
+  voiceLow?: string
+  voiceHigh?: string
 }
 
 export interface Stats {
