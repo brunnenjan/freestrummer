@@ -1,4 +1,5 @@
 import { shapeFor } from '../lib/chords'
+import { strum } from '../lib/audio'
 
 const STRINGS = 6
 const FRETS = 5
@@ -7,8 +8,16 @@ const DX = 12
 const Y0 = 24
 const DY = 14
 
-export function ChordDiagram({ name }: { name: string }) {
-  const shape = shapeFor(name)
+interface Props {
+  name: string
+  lefty?: boolean
+  /** Klick spielt den Akkord ab (Standard: an) */
+  playable?: boolean
+}
+
+export function ChordDiagram({ name, lefty = false, playable = true }: Props) {
+  const raw = shapeFor(name)
+  const shape = raw && lefty ? { ...raw, frets: [...raw.frets].reverse() } : raw
   const width = X0 * 2 + DX * (STRINGS - 1) + 8
   const height = Y0 + DY * FRETS + 8
 
@@ -18,7 +27,7 @@ export function ChordDiagram({ name }: { name: string }) {
         <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${name}: kein Griffbild`}>
           <text x={width / 2} y={height / 2 + 4} textAnchor="middle" className="cd-unknown">?</text>
         </svg>
-        <figcaption>{name}</figcaption>
+        <span className="cd-name">{name}</span>
       </figure>
     )
   }
@@ -50,8 +59,12 @@ export function ChordDiagram({ name }: { name: string }) {
     }
   }
 
+  const Tag = playable ? 'button' : 'figure'
   return (
-    <figure className="chord-diagram">
+    <Tag
+      className="chord-diagram"
+      {...(playable ? { type: 'button' as const, onClick: () => strum(raw!.frets), title: `${name} anhören` } : {})}
+    >
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`Griffbild ${name}`}>
         {/* Sattel bzw. Lagenangabe */}
         {base === 1 ? (
@@ -77,7 +90,7 @@ export function ChordDiagram({ name }: { name: string }) {
           return <circle key={i} cx={xs(i)} cy={fy(rel(f))} r={4.6} className="cd-dot" />
         })}
       </svg>
-      <figcaption>{name}</figcaption>
-    </figure>
+      <span className="cd-name">{name}</span>
+    </Tag>
   )
 }

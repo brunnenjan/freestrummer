@@ -1,9 +1,12 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import type { Difficulty, SongType } from '../types'
 import { DIFFICULTIES, DIFFICULTY_LABEL, TYPE_LABEL } from '../types'
 import { DifficultyBadge } from '../components/DifficultyBadge'
 import { artistName, groupSongs, matches, norm, useAllSongs } from '../lib/songs'
+import { songChords, missingChords } from '../lib/recommend'
+import { canonical, isChord } from '../lib/chords'
+import { useProfile } from '../lib/profile'
 
 type SortKey = 'artist' | 'title' | 'level'
 
@@ -17,6 +20,10 @@ export function Search() {
   const type = (params.get('art') ?? '') as SongType | ''
   const sort = (params.get('sort') ?? 'artist') as SortKey
   const desc = params.get('dir') === 'desc'
+  const chordFilter = (params.get('akkorde') ?? '').split(',').map((c) => c.trim()).filter(Boolean).map(canonical)
+  const chordMode = params.get('modus') === 'nur' ? 'nur' : 'alle'
+  const [chordInput, setChordInput] = useState('')
+  const { profile } = useProfile()
 
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params)
@@ -34,14 +41,43 @@ export function Search() {
     return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0], 'de'))
   }, [all])
 
+  const allChords = useMemo(() => {
+    const set = new Set<string>()
+    for (const s of all) songChords(s).forEach((c) => set.add(c))
+    return [...set].sort((a, b) => a.localeCompare(b))
+  }, [all])
+
+  const setChords = (list: string[], mode = chordMode) => {
+    const next = new URLSearchParams(params)
+    if (list.length) next.set('akkorde', [...new Set(list)].join(','))
+    else next.delete('akkorde')
+    if (mode === 'nur') next.set('modus', 'nur')
+    else next.delete('modus')
+    setParams(next, { replace: true })
+  }
+  const addChord = (raw: string) => {
+    const c = raw.trim()
+    if (!c || !isChord(c)) return
+    setChords([...chordFilter, canonical(c)])
+    setChordInput('')
+  }
+
   const rows = useMemo(() => {
+    const wanted = new Set(chordFilter)
+    const chordOk = (song: (typeof all)[number]) => {
+      if (!wanted.size) return true
+      const cs = songChords(song)
+      if (chordMode === 'nur') return cs.length > 0 && missingChords(song, wanted).length === 0
+      return chordFilter.every((c) => cs.includes(c))
+    }
     const songs = all.filter(
       (s) =>
         (!level || s.difficulty === level) &&
         (!type || s.type === type) &&
         (!artist || matches(s.artist, artist)) &&
         (!title || matches(s.title, title)) &&
-        (!q || matches(`${s.title} ${s.artist} ${s.key ?? ''} ${s.version ?? ''}`, q)),
+        (!q || matches(`${s.title} ${s.artist} ${s.key ?? ''} ${s.version ?? ''}`, q)) &&
+        chordOk(s),
     )
     const groups = groupSongs(songs)
     const minLevel = (g: (typeof groups)[number]) => DIFFICULTIES.indexOf(g.versions[0].difficulty)
@@ -54,7 +90,8 @@ export function Search() {
     groups.sort(cmp)
     if (desc) groups.reverse()
     return groups
-  }, [all, q, artist, title, level, type, sort, desc])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [all, q, artist, title, level, type, sort, desc, params.get('akkorde'), chordMode])
 
   const sortBy = (key: SortKey) => {
     const next = new URLSearchParams(params)
@@ -65,7 +102,7 @@ export function Search() {
   }
   const arrow = (key: SortKey) => (sort === key ? (desc ? ' ↓' : ' ↑') : '')
   const versionCount = rows.reduce((n, g) => n + g.versions.length, 0)
-  const anyFilter = q || artist || title || level || type
+  const anyFilter = q || artist || title || level || type || chordFilter.length
 
   return (
     <main className="page search-page">
@@ -92,6 +129,53 @@ export function Search() {
           Alles durchsuchen
           <input type="search" value={q} onChange={(e) => set('q', e.target.value)} placeholder="Titel, Interpret, Tonart …" />
         </label>
+        <div className="chord-filter">
+          <label className="field">
+            Akkorde
+            <span className="chord-input">
+              {chordFilter.map((c) => (
+                <button key={c} className="chip active small" onClick={() => setChords(chordFilter.filter((x) => x !== c))} title="Entfernen">
+                  {c} ×
+                </button>
+              ))}
+              <input
+                list="chord-list"
+                value={chordInput}
+                onChange={(e) => {
+                  const v = e.target.value
+                  if (allChords.includes(v)) addChord(v)
+                  else setChordInput(v)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ',') {
+                    e.preventDefault()
+                    addChord(chordInput)
+                  } else if (e.key === 'Backspace' && !chordInput && chordFilter.length) {
+                    setChords(chordFilter.slice(0, -1))
+                  }
+                }}
+                placeholder={chordFilter.length ? '+ Akkord' : 'z. B. Am, C, G …'}
+                aria-label="Akkord hinzufügen"
+              />
+              <datalist id="chord-list">
+                {allChords.map((c) => <option key={c} value={c} />)}
+              </datalist>
+            </span>
+          </label>
+          <div className="seg-control" role="group" aria-label="Akkord-Modus">
+            <button className={chordMode === 'alle' ? 'active' : ''} onClick={() => setChords(chordFilter, 'alle')} title="Songs, in denen alle gewählten Akkorde vorkommen">
+              enthält
+            </button>
+            <button className={chordMode === 'nur' ? 'active' : ''} onClick={() => setChords(chordFilter, 'nur')} title="Songs, die nur mit diesen Akkorden spielbar sind">
+              nur diese
+            </button>
+          </div>
+          {profile.knownChords.length > 0 && (
+            <button className="btn" onClick={() => setChords(profile.knownChords.map(canonical), 'nur')} title="Alle Songs, die du mit deinen Akkorden spielen kannst">
+              ✓ Mit meinen Akkorden spielbar
+            </button>
+          )}
+        </div>
         <div className="filter-row">
           <div className="chips" aria-label="Schwierigkeit">
             <button className={'chip' + (!level ? ' active' : '')} onClick={() => set('level', '')}>Alle Level</button>
@@ -137,6 +221,7 @@ export function Search() {
               <th><button onClick={() => sortBy('artist')}>Interpret{arrow('artist')}</button></th>
               <th><button onClick={() => sortBy('title')}>Song{arrow('title')}</button></th>
               <th><button onClick={() => sortBy('level')}>Versionen & Level{arrow('level')}</button></th>
+              <th className="col-chords">Akkorde</th>
             </tr>
           </thead>
           <tbody>
@@ -158,6 +243,19 @@ export function Search() {
                       {v.custom && <span className="tag tag-own">Eigener</span>}
                     </Link>
                   ))}
+                </td>
+                <td className="col-chords">
+                  {songChords(g.versions[0]).slice(0, 8).map((c) => (
+                    <button
+                      key={c}
+                      className={'mini-chord' + (chordFilter.includes(c) ? ' on' : '')}
+                      onClick={() => (chordFilter.includes(c) ? setChords(chordFilter.filter((x) => x !== c)) : setChords([...chordFilter, c]))}
+                      title={`Nach ${c} filtern`}
+                    >
+                      {c}
+                    </button>
+                  ))}
+                  {songChords(g.versions[0]).length > 8 && <span className="muted"> …</span>}
                 </td>
               </tr>
             ))}

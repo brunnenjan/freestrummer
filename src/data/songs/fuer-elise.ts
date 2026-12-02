@@ -8,7 +8,7 @@ const song: Song = {
   type: 'tab',
   key: "Am",
   timeSignature: '3/8',
-  tempo: 60,
+  tempo: 120,
   tuning: 'E A D G H E (Standard)',
   notes: "Eigenes Arrangement des bekannten Themas. Melodie in der 7.–12. Lage, Begleitung als gebrochener Akkord. Takt als 3/8 zählen (Tempo = Achtel).",
   source: `

@@ -1,0 +1,169 @@
+/* ---------- Stimmgerät ---------- */
+.tuner-page { max-width: 720px; }
+.tuner-page h1 { margin-top: 4px; }
+
+.tuner-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tuner-card > .link { align-self: center; }
+
+.tuner-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tuner-controls .btn { min-height: 42px; padding: 8px 18px; font-size: 1rem; }
+
+.tuner-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--danger);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  font-size: 0.92rem;
+}
+
+/* Anzeige */
+.tuner-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px 4px;
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--surface-2);
+}
+.tuner-display.idle .tuner-note,
+.tuner-display.idle .tuner-readout { opacity: 0.55; }
+
+.tuner-note {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--serif);
+  line-height: 1;
+  min-height: 64px;
+}
+.tn-name { font-size: 3.6rem; font-weight: 700; }
+.tn-empty { color: var(--muted); font-weight: 400; }
+.tn-oct { font-size: 1.4rem; color: var(--muted); }
+
+.tuner-meter { width: 100%; max-width: 360px; height: auto; display: block; }
+.tm-arc { fill: none; stroke: var(--border); stroke-width: 6; stroke-linecap: round; }
+.tm-zone { fill: none; stroke: var(--lvl-1); stroke-width: 10; opacity: 0.45; }
+.tuner-meter.ok .tm-zone { opacity: 1; }
+.tm-tick { stroke: var(--muted); stroke-width: 1.2; }
+.tm-tick.major { stroke: var(--text); stroke-width: 2; }
+.tm-label { fill: var(--muted); font: 9px var(--mono); }
+.tm-needle line { stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+.tm-needle { transition: transform 0.12s ease-out; }
+.tm-hub { fill: var(--text); }
+.tuner-meter.ok .tm-needle line { stroke: var(--lvl-1); }
+.tuner-meter.near .tm-needle line { stroke: var(--lvl-2); }
+.tuner-meter.off .tm-needle line { stroke: var(--lvl-3); }
+.tuner-meter.dim .tm-needle { opacity: 0.35; }
+@media (prefers-reduced-motion: reduce) { .tm-needle { transition: none; } }
+
+.tuner-readout {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+}
+.tr-freq, .tr-cents { font-family: var(--mono); font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tr-freq { text-align: left; }
+.tr-cents { text-align: right; }
+.tr-verdict {
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 2px 12px;
+  border-radius: 999px;
+  text-align: center;
+  white-space: nowrap;
+}
+.tr-verdict.ok { color: var(--lvl-1); background: color-mix(in srgb, var(--lvl-1) 14%, transparent); }
+.tr-verdict.near { color: var(--lvl-2); }
+.tr-verdict.off { color: var(--lvl-3); }
+.tuner-target { margin: 2px 0 6px; font-size: 0.85rem; text-align: center; }
+
+/* Saiten */
+.tuner-strings {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.tuner-string {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  overflow: hidden;
+  transition: border-color 0.15s, background 0.15s;
+}
+.tuner-string.hit { border-color: var(--accent); background: var(--accent-soft); }
+.tuner-string.hit.ok { border-color: var(--lvl-1); }
+.tuner-string.locked { box-shadow: inset 0 0 0 2px var(--accent); }
+.tuner-string button { border: 0; background: transparent; cursor: pointer; color: var(--text); }
+.ts-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 8px 2px 6px;
+  min-height: 64px;
+}
+.ts-num { font-size: 0.7rem; color: var(--muted); }
+.ts-label { font-family: var(--serif); font-weight: 700; font-size: 1.15rem; white-space: nowrap; }
+.ts-label sub { font-size: 0.65em; color: var(--muted); font-weight: 400; }
+.ts-hz { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+.ts-play {
+  min-height: 34px;
+  border-top: 1px solid var(--border) !important;
+  font-size: 0.8rem;
+  color: var(--accent) !important;
+}
+.ts-play:hover { background: var(--surface-2); }
+.ts-play.on { background: var(--accent); color: var(--accent-ink) !important; }
+
+/* Einstellungen */
+.tuner-settings {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+.tuner-field { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; min-width: 0; flex: 1 1 240px; }
+.tuner-field > span { color: var(--muted); }
+.tuner-field select {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  max-width: 100%;
+}
+.tuner-a4 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tuner-a4 input[type='range'] { flex: 1 1 100px; min-width: 80px; accent-color: var(--accent); }
+.tuner-a4-val { font-family: var(--mono); font-variant-numeric: tabular-nums; min-width: 4.5em; }
+
+.tuner-hint { font-size: 0.82rem; margin-top: 16px; }
+
+@media (max-width: 520px) {
+  .tuner-card { padding: 12px; }
+  .tuner-strings { grid-template-columns: repeat(3, 1fr); }
+  .tn-name { font-size: 3rem; }
+  .tuner-readout { grid-template-columns: 1fr 1fr; }
+  .tr-verdict { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+}

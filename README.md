@@ -21,7 +21,20 @@ npm run build    # Produktions-Build nach dist/
 - **Metronom** in der Songansicht: Start/Stopp (Taste `M`), BPM-Regler, Tap-Tempo, Schläge pro Takt mit betonter Eins, Lautstärke. Startet mit dem Tempo des Songs.
 - **Listen** (`/listen`): Favoriten (♥) und eigene Setlists anlegen, Songs hinzufügen, sortieren, entfernen. „Liste spielen“ blättert mit Vor/Zurück durch die Songs.
 - **Eigene Tabs**: Editor mit Live-Vorschau, Speicherung im Browser, Export/Import als JSON inklusive Listen (in der Bibliothek unter „Meine Tabs“).
-- Hell-/Dunkel-Modus (automatisch oder manuell), für Handy optimiert.
+- **Tab-Player**: Fingerstyle-Tabs mit synthetischem Gitarrenklang abspielen – mitlaufender Cursor, Tempo 50–125 %, Zeile wiederholen (Loop), Einzählen, Klick; auf eine Tab-Zeile klicken startet dort (Taste `P`).
+- **Für dich** (`/fuer-dich`): Empfehlungen nach Level, bekannten Akkorden und Vorlieben – „Sofort spielbar“, „Nächste Stufe“, „Nur ein neuer Akkord“, „Diese Akkorde lohnen sich“, „Nächste Herausforderung“. Songs lassen sich als „Übe ich“ / „Kann ich“ markieren; gelernte Akkorde werden automatisch übernommen.
+- **Akkord-Suche**: In der Suche nach Akkorden filtern – „enthält“ oder „nur diese“ (spielbar mit genau diesen Griffen), Ein-Klick-Filter „Mit meinen Akkorden spielbar“.
+- **Akkord-Lexikon** (`/akkorde`): alle Griffe mit Griffbild, zum Anhören antippen, „kann ich“ markieren, Songs pro Akkord.
+- **Pro-Werkzeuge in der Songansicht**: Kapodaster mit Vorschlag für die leichtesten Griffe, Akkorde vereinfachen (`S`), Akkorde im Text antippen zum Anhören, Linkshänder-Griffbilder, Druckansicht / PDF, Tastenkürzel-Hilfe (`?`).
+- **Stimmgerät** (`/stimmen`): per Mikrofon mit Cent-Anzeige, Referenztöne, alternative Stimmungen (Drop D, DADGAD, Open G, Halbton tiefer), Kammerton einstellbar.
+- **Editor**: erkennt eingefügte Tabs und das übliche Format „Akkordzeile über Textzeile“ automatisch.
+- Hell-/Dunkel-Modus, für Handy optimiert, offline nutzbar (Service Worker im Produktions-Build).
+
+## Tests
+
+```bash
+npm test
+```
 
 ## Neue Songs zur Bibliothek hinzufügen
 

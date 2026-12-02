@@ -6,12 +6,31 @@ import { DifficultyBadge } from '../components/DifficultyBadge'
 import { useAllSongs } from '../lib/songs'
 import { exportSongs, parseImportFile, useLocalSetting } from '../lib/storage'
 import { useLists } from '../lib/lists'
+import { useProfile, useStats } from '../lib/profile'
+import { recommend } from '../lib/recommend'
 
 type SortMode = 'difficulty' | 'title'
 
 export function Library() {
   const { all, custom } = useAllSongs()
   const lists = useLists()
+  const { profile } = useProfile()
+  const { stats } = useStats()
+  const recent = useMemo(
+    () =>
+      Object.entries(stats.views)
+        .sort((a, b) => b[1].last - a[1].last)
+        .map(([id]) => all.find((s) => s.id === id))
+        .filter((s): s is Song => !!s)
+        .slice(0, 4),
+    [stats.views, all],
+  )
+  const topPicks = useMemo(() => {
+    if (!profile.onboarded) return []
+    const r = recommend(all, profile, stats, [])
+    const seen = new Set<string>()
+    return [...r.playNow, ...r.oneNewChord, ...r.challenge].filter((x) => !seen.has(x.song.id) && seen.add(x.song.id)).slice(0, 3)
+  }, [all, profile, stats])
   const [query, setQuery] = useState('')
   const [levels, setLevels] = useLocalSetting<Difficulty[]>('filter.levels', [])
   const [type, setType] = useLocalSetting<SongType | 'all'>('filter.type', 'all')
@@ -64,6 +83,50 @@ export function Library() {
           Transponieren und Griffbildern. Eigene Tabs bleiben lokal in deinem Browser.
         </p>
       </section>
+
+      <div className="home-cards">
+        {recent.length > 0 && (
+          <section className="home-card">
+            <h2>Weiterspielen</h2>
+            <ul className="mini-list">
+              {recent.map((s) => (
+                <li key={s.id}>
+                  <Link to={`/song/${s.id}`}>
+                    <span>{s.title}</span>
+                    <DifficultyBadge level={s.difficulty} compact />
+                  </Link>
+                  {stats.status[s.id] && <span className={'status-dot ' + stats.status[s.id]} title={stats.status[s.id] === 'mastered' ? 'Kann ich' : 'Übe ich'} />}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <section className="home-card accent">
+          <h2>Für dich</h2>
+          {topPicks.length ? (
+            <ul className="mini-list">
+              {topPicks.map((r) => (
+                <li key={r.song.id}>
+                  <Link to={`/song/${r.song.id}`}>
+                    <span>{r.song.title}</span>
+                    <small className="muted">{r.reasons[0]}</small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">Sag uns dein Level und deine Akkorde – wir schlagen dir passende Stücke vor.</p>
+          )}
+          <Link to="/fuer-dich" className="btn primary">{profile.onboarded ? 'Alle Empfehlungen' : 'Empfehlungen einrichten'}</Link>
+        </section>
+        <section className="home-card tools">
+          <h2>Werkzeuge</h2>
+          <Link to="/akkorde" className="tool-link">🎼 Akkord-Lexikon</Link>
+          <Link to="/stimmen" className="tool-link">🎚 Stimmgerät</Link>
+          <Link to="/suche" className="tool-link">🔎 Suche nach Interpret, Song & Akkord</Link>
+          <Link to="/listen" className="tool-link">♥ Meine Listen</Link>
+        </section>
+      </div>
 
       <div className="filters" role="search">
         <input

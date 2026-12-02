@@ -156,3 +156,59 @@ export function shapeFor(chord: string): Shape | null {
 export function uniqueChords(chords: string[]): string[] {
   return [...new Set(chords)]
 }
+
+// ---------- Index, Vereinfachen, Kapo ----------
+
+/** Einheitliche Schreibweise ohne Basston: "H7" → "B7", "A#m" → "Bbm", "A/C#" → "A" */
+export function canonical(chord: string): string {
+  const n = normalize(chord)
+  return n ? n.root + n.suffix : chord
+}
+
+/** Grundton + Tongeschlecht, z. B. "Am7" → "Am", "Cmaj7" → "C", "E7b9" → "E7" */
+export function simplifyChord(chord: string): string {
+  const m = chord.match(CHORD_RE)
+  if (!m) return chord
+  const root = m[1] + m[2]
+  const suffix = SUFFIX_ALIAS[m[3]] ?? m[3]
+  let simple = ''
+  if (/^(m(?!aj)|min|dim|°|ø)/.test(suffix)) simple = 'm'
+  else if (/^(7|9|11|13)/.test(suffix)) simple = '7'
+  return root + simple
+}
+
+/** Gilt ein Griff als "leicht" (offen, ohne Barré)? */
+export function isOpenShape(chord: string): boolean {
+  const s = shapeFor(chord)
+  return !!s && !s.barre && Math.max(...s.frets) <= 3
+}
+
+/**
+ * Findet den Kapo-Bund (0–7), bei dem die Griffe am leichtesten sind.
+ * chords = klingende Akkorde. Ergebnis: Bund + Anteil offener Griffe.
+ */
+export function bestCapo(chords: string[]): { capo: number; easy: number } {
+  const unique = [...new Set(chords.map(canonical))]
+  let best = { capo: 0, easy: -1 }
+  for (let capo = 0; capo <= 7; capo++) {
+    const easy = unique.filter((c) => isOpenShape(transposeChord(c, -capo))).length / Math.max(1, unique.length)
+    // kleiner Malus pro Bund, damit ohne Kapo bei Gleichstand gewinnt
+    if (easy - capo * 0.01 > best.easy - best.capo * 0.01) best = { capo, easy }
+  }
+  return best
+}
+
+/** Gängige Griffe für Auswahl-Listen (Profil, Lexikon) */
+export const COMMON_CHORDS = [
+  'C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm',
+  'E7', 'A7', 'D7', 'G7', 'B7', 'C7',
+  'F', 'Bm', 'Fmaj7', 'Cmaj7', 'Am7', 'Em7', 'Dm7',
+  'Asus2', 'Asus4', 'Dsus2', 'Dsus4', 'Esus4',
+  'F#m', 'Bb', 'Cm', 'Gm', 'Fm', 'B', 'F#', 'C#m', 'Eb', 'Ab',
+]
+
+export const STARTER_CHORDS: Record<string, string[]> = {
+  beginner: ['C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm', 'E7', 'A7', 'D7', 'G7'],
+  intermediate: ['C', 'D', 'E', 'G', 'A', 'Am', 'Em', 'Dm', 'E7', 'A7', 'D7', 'G7', 'B7', 'C7', 'F', 'Bm', 'Fmaj7', 'Am7', 'Em7', 'Dm7', 'Cmaj7', 'Dsus4', 'Asus2'],
+  advanced: COMMON_CHORDS,
+}

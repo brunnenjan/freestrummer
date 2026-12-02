@@ -1,17 +1,23 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAllSongs, versionsOf } from '../lib/songs'
 import { useLists } from '../lib/lists'
-import { Metronome } from '../components/Metronome'
-import { ListMenu } from '../components/ListMenu'
 import { useAutoScroll } from '../lib/useAutoScroll'
 import { useLocalSetting } from '../lib/storage'
+import { useProfile, useStats } from '../lib/profile'
 import { chordsInSheet, chordsInTab } from '../lib/parse'
-import { transposeKey } from '../lib/chords'
+import { bestCapo, shapeFor, simplifyChord, transposeKey } from '../lib/chords'
+import { strum } from '../lib/audio'
+import { useTabPlayer } from '../lib/useTabPlayer'
+import { songChords } from '../lib/recommend'
 import { SongContent } from '../components/SongContent'
 import { ChordDiagram } from '../components/ChordDiagram'
 import { DifficultyBadge } from '../components/DifficultyBadge'
+import { Metronome } from '../components/Metronome'
+import { ListMenu } from '../components/ListMenu'
 import { DIFFICULTY_LABEL, TYPE_LABEL } from '../types'
+
+const SPEEDS = [0.5, 0.75, 0.9, 1, 1.25]
 
 export function SongPage() {
   const { id } = useParams()
@@ -26,17 +32,44 @@ export function SongPage() {
   const listPos = song ? listIds.indexOf(song.id) : -1
   const listQuery = activeList ? `?liste=${activeList.id}` : ''
 
+  const { profile, setProfile, addChords } = useProfile()
+  const { stats, recordView, setStatus } = useStats()
+
   const [speed, setSpeed] = useLocalSetting('scrollSpeed', 3)
   const [fontSize, setFontSize] = useLocalSetting('fontSize', 17)
   const [showChords, setShowChords] = useLocalSetting('showDiagrams', true)
+  const [simplify, setSimplify] = useLocalSetting('simplify', false)
   const [transpose, setTranspose] = useState(0)
+  const baseCapo = song?.capo ?? 0
+  const [capo, setCapo] = useState(baseCapo)
+  const [viewMenu, setViewMenu] = useState(false)
+  const [help, setHelp] = useState(false)
   const { playing, setPlaying, toggle } = useAutoScroll(speed)
+
+  // Tab-Player
+  const [pSpeed, setPSpeed] = useLocalSetting('playerSpeed', 1)
+  const [loop, setLoop] = useState(false)
+  const [countIn, setCountIn] = useLocalSetting('playerCountIn', true)
+  const [clickOn, setClickOn] = useLocalSetting('playerClick', false)
+  const player = useTabPlayer(song?.type === 'tab' ? song.source : null, song?.timeSignature, {
+    bpm: song?.tempo ?? 90,
+    speed: pSpeed,
+    loop,
+    countIn,
+    metronome: clickOn,
+  })
+
+  const viewRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setTranspose(0)
+    setCapo(song?.capo ?? 0)
     setPlaying(false)
+    setLoop(false)
     window.scrollTo({ top: 0 })
-  }, [id, setPlaying])
+    if (id && song) recordView(id)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id])
 
   useEffect(() => {
     if (song) document.title = `${song.title} – Saitenblatt`
@@ -45,31 +78,69 @@ export function SongPage() {
     }
   }, [song])
 
-  // Tastatur: Leertaste = Play/Pause, +/- = Tempo
+  // Auto-Scroll pausieren, solange der Player läuft (der Player scrollt selbst mit)
+  useEffect(() => {
+    if (player.playing) setPlaying(false)
+  }, [player.playing, setPlaying])
+
+  // Mitscrollen beim Abspielen
+  useEffect(() => {
+    if (!player.playing || player.system < 0) return
+    const el = document.querySelector(`[data-system="${player.system}"]`)
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    if (r.top < 140 || r.bottom > window.innerHeight - 40) el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  }, [player.system, player.playing])
+
+  useEffect(() => {
+    if (!viewMenu) return
+    const close = (e: MouseEvent) => {
+      if (!viewRef.current?.contains(e.target as Node)) setViewMenu(false)
+    }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [viewMenu])
+
+  // Tastenkürzel
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement
-      if (el.closest('input, textarea, select, [contenteditable="true"]')) return
+      if (el.closest('input, textarea, select, [contenteditable="true"]') || e.metaKey || e.ctrlKey || e.altKey) return
       if (e.code === 'Space' || e.key === ' ') {
         e.preventDefault()
         if (el instanceof HTMLButtonElement) el.blur()
         toggle()
-      } else if (e.key === '+' || e.key === '=') {
-        setSpeed((s) => Math.min(10, s + 1))
-      } else if (e.key === '-' || e.key === '_') {
-        setSpeed((s) => Math.max(1, s - 1))
-      } else if (e.key === 'Escape') {
+      } else if (e.key === '+' || e.key === '=') setSpeed((s) => Math.min(10, s + 1))
+      else if (e.key === '-' || e.key === '_') setSpeed((s) => Math.max(1, s - 1))
+      else if (e.key === 'Escape') {
         setPlaying(false)
-      }
+        setHelp(false)
+        setViewMenu(false)
+      } else if (e.key === ']') setTranspose((t) => t + 1)
+      else if (e.key === '[') setTranspose((t) => t - 1)
+      else if (e.key === 's' || e.key === 'S') setSimplify((v) => !v)
+      else if (e.key === 'p' || e.key === 'P') {
+        if (player.parsed) (player.playing ? player.pause() : player.play())
+      } else if (e.key === '?') setHelp((h) => !h)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [toggle, setSpeed, setPlaying])
+  }, [toggle, setSpeed, setPlaying, setSimplify, player])
+
+  const offset = transpose - capo + baseCapo
+  const mapChord = simplify ? simplifyChord : undefined
 
   const chords = useMemo(() => {
     if (!song) return []
-    return song.type === 'chords' ? chordsInSheet(song.source, transpose) : chordsInTab(song.source)
-  }, [song, transpose])
+    return song.type === 'chords' ? chordsInSheet(song.source, offset, mapChord) : chordsInTab(song.source)
+  }, [song, offset, mapChord])
+
+  const capoHint = useMemo(() => {
+    if (!song || song.type !== 'chords') return null
+    const sounding = chordsInSheet(song.source, transpose + baseCapo)
+    const best = bestCapo(sounding)
+    return best.capo !== capo ? best : null
+  }, [song, transpose, baseCapo, capo])
 
   if (!song) {
     return (
@@ -87,13 +158,27 @@ export function SongPage() {
     }
   }
 
-  const semis = ((transpose % 12) + 12) % 12
+  const status = stats.status[song.id]
+  const markStatus = (s: 'learning' | 'mastered') => {
+    if (status === s) return setStatus(song.id, null)
+    setStatus(song.id, s)
+    if (s === 'mastered') addChords(songChords(song))
+  }
+
+  const playChord = (c: string) => {
+    const shape = shapeFor(c)
+    if (shape) strum(shape.frets)
+  }
+
   const versions = versionsOf(all, song)
+  const soundingKey = song.key ? (song.type === 'chords' ? transposeKey(song.key, transpose + baseCapo) : song.key) : ''
+  const shapeKey = song.key && capo ? transposeKey(song.key, offset) : ''
 
   return (
     <main className="page song-page" style={{ ['--song-font' as string]: `${fontSize}px` }}>
       <div className="toolbar" role="toolbar" aria-label="Song-Steuerung">
         <Link to="/" className="btn icon" aria-label="Zurück zur Übersicht" title="Zurück">←</Link>
+
         <div className="tb-group">
           <button
             className={'btn play' + (playing ? ' active' : '')}
@@ -101,46 +186,62 @@ export function SongPage() {
             aria-pressed={playing}
             title="Auto-Scroll (Leertaste)"
           >
-            {playing ? '❚❚ Pause' : '▶ Scroll'}
+            {playing ? '❚❚ Scroll' : '▶ Scroll'}
           </button>
           <label className="speed" title="Scroll-Tempo (+/−)">
-            <span className="sr-only">Tempo</span>
-            <input
-              type="range"
-              min={1}
-              max={10}
-              value={speed}
-              onChange={(e) => setSpeed(Number(e.target.value))}
-            />
+            <span className="sr-only">Scroll-Tempo</span>
+            <input type="range" min={1} max={10} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} />
             <span className="speed-val">{speed}</span>
           </label>
         </div>
-        <Metronome defaultBpm={song.tempo} timeSignature={song.timeSignature} />
-        <div className="tb-group">
-          <span className="tb-label">Schrift</span>
-          <button className="btn icon" onClick={() => setFontSize((f) => Math.max(12, f - 1))} aria-label="Schrift kleiner">A−</button>
-          <button className="btn icon" onClick={() => setFontSize((f) => Math.min(30, f + 1))} aria-label="Schrift größer">A+</button>
-        </div>
+
         {song.type === 'chords' && (
           <div className="tb-group">
-            <span className="tb-label">Transponieren</span>
-            <button className="btn icon" onClick={() => setTranspose((t) => t - 1)} aria-label="Halbton tiefer">−</button>
-            <button className="btn transpose-val" onClick={() => setTranspose(0)} title="Zurücksetzen">
-              {semis === 0 ? '0' : transpose > 0 ? `+${transpose}` : transpose}
+            <span className="tb-label">Ton</span>
+            <button className="btn icon" onClick={() => setTranspose((t) => t - 1)} aria-label="Halbton tiefer" title="Halbton tiefer ([)">−</button>
+            <button className="btn transpose-val" onClick={() => setTranspose(0)} title="Transponieren zurücksetzen">
+              {transpose > 0 ? `+${transpose}` : transpose}
             </button>
-            <button className="btn icon" onClick={() => setTranspose((t) => t + 1)} aria-label="Halbton höher">+</button>
+            <button className="btn icon" onClick={() => setTranspose((t) => t + 1)} aria-label="Halbton höher" title="Halbton höher (])">+</button>
+            <label className="capo-select" title="Kapodaster">
+              <select value={capo} onChange={(e) => setCapo(Number(e.target.value))} aria-label="Kapodaster-Bund">
+                {Array.from({ length: 10 }, (_, i) => (
+                  <option key={i} value={i}>{i === 0 ? 'Kapo aus' : `Kapo ${i}`}</option>
+                ))}
+              </select>
+            </label>
           </div>
         )}
-        {chords.length > 0 && (
-          <button
-            className={'btn' + (showChords ? ' active' : '')}
-            onClick={() => setShowChords((v) => !v)}
-            aria-pressed={showChords}
-          >
-            Griffe
+
+        <Metronome defaultBpm={song.tempo} timeSignature={song.timeSignature} />
+
+        <div className="tb-group view-menu" ref={viewRef}>
+          <button className={'btn' + (viewMenu ? ' active' : '')} onClick={() => setViewMenu((v) => !v)} aria-expanded={viewMenu}>
+            Ansicht ▾
           </button>
-        )}
+          {viewMenu && (
+            <div className="popover view-popover" role="menu">
+              <div className="pop-row">
+                <span>Schriftgröße</span>
+                <span className="tb-group">
+                  <button className="btn icon" onClick={() => setFontSize((f) => Math.max(12, f - 1))} aria-label="Schrift kleiner">A−</button>
+                  <span className="speed-val">{fontSize}</span>
+                  <button className="btn icon" onClick={() => setFontSize((f) => Math.min(30, f + 1))} aria-label="Schrift größer">A+</button>
+                </span>
+              </div>
+              <label className="check-row"><input type="checkbox" checked={showChords} onChange={() => setShowChords((v) => !v)} /> Griffbilder zeigen</label>
+              {song.type === 'chords' && (
+                <label className="check-row"><input type="checkbox" checked={simplify} onChange={() => setSimplify((v) => !v)} /> Akkorde vereinfachen (S)</label>
+              )}
+              <label className="check-row"><input type="checkbox" checked={profile.leftHanded} onChange={() => setProfile({ leftHanded: !profile.leftHanded })} /> Linkshänder-Griffbilder</label>
+              <button className="btn" onClick={() => { setViewMenu(false); setTimeout(() => window.print(), 50) }}>🖨 Drucken / PDF</button>
+              <button className="link" onClick={() => { setViewMenu(false); setHelp(true) }}>Tastenkürzel (?)</button>
+            </div>
+          )}
+        </div>
+
         <ListMenu songId={song.id} />
+
         {song.custom && (
           <div className="tb-group tb-end">
             <Link to={`/bearbeiten/${song.id}`} className="btn">Bearbeiten</Link>
@@ -149,17 +250,44 @@ export function SongPage() {
         )}
       </div>
 
+      {song.type === 'tab' && player.parsed && player.parsed.events.length > 0 && (
+        <div className="player-bar" role="group" aria-label="Tab-Player">
+          <button className={'btn play' + (player.playing ? ' active' : '')} onClick={player.playing ? player.pause : player.play} title="Abspielen / Pause (P)">
+            {player.playing ? '❚❚ Pause' : '▶ Abspielen'}
+          </button>
+          <button className="btn icon" onClick={player.stop} aria-label="Stopp und zum Anfang" title="Stopp">■</button>
+          <label className="tb-group" title="Abspieltempo">
+            <span className="tb-label">Tempo</span>
+            <select value={pSpeed} onChange={(e) => setPSpeed(Number(e.target.value))}>
+              {SPEEDS.map((s) => (
+                <option key={s} value={s}>{Math.round(s * 100)} % · {Math.round((song.tempo ?? 90) * s)} BPM</option>
+              ))}
+            </select>
+          </label>
+          <button className={'btn' + (loop ? ' active' : '')} onClick={() => setLoop((l) => !l)} aria-pressed={loop} title="Aktuelle Zeile wiederholen">
+            ⟲ Zeile wiederholen
+          </button>
+          <button className={'btn' + (countIn ? ' active' : '')} onClick={() => setCountIn((c) => !c)} aria-pressed={countIn}>Einzählen</button>
+          <button className={'btn' + (clickOn ? ' active' : '')} onClick={() => setClickOn((c) => !c)} aria-pressed={clickOn}>Klick</button>
+          <span className="muted player-hint">Tipp: Auf eine Tab-Zeile klicken, um dort zu starten.</span>
+          {player.countdown > 0 && <span className="countdown" aria-live="polite">{player.countdown}</span>}
+        </div>
+      )}
+
+      {player.playing && (
+        <div className="player-fab" role="group" aria-label="Wiedergabe">
+          <button className="btn play active" onClick={player.pause}>❚❚ Pause</button>
+          <span>Zeile {player.system + 1}/{player.parsed?.systems.length}</span>
+          <button className={'btn' + (loop ? ' active' : '')} onClick={() => setLoop((l) => !l)} aria-pressed={loop} title="Zeile wiederholen">⟲</button>
+          <button className="btn icon" onClick={player.stop} aria-label="Stopp">■</button>
+        </div>
+      )}
+
       {activeList && listPos >= 0 && (
         <nav className="list-nav" aria-label="Liste">
-          {listPos > 0 ? (
-            <Link className="btn" to={`/song/${listIds[listPos - 1]}${listQuery}`}>← Vorheriger</Link>
-          ) : <span />}
-          <Link to={`/listen/${activeList.id}`} className="list-nav-name">
-            {activeList.name} · {listPos + 1}/{listIds.length}
-          </Link>
-          {listPos < listIds.length - 1 ? (
-            <Link className="btn" to={`/song/${listIds[listPos + 1]}${listQuery}`}>Nächster →</Link>
-          ) : <span />}
+          {listPos > 0 ? <Link className="btn" to={`/song/${listIds[listPos - 1]}${listQuery}`}>← Vorheriger</Link> : <span />}
+          <Link to={`/listen/${activeList.id}`} className="list-nav-name">{activeList.name} · {listPos + 1}/{listIds.length}</Link>
+          {listPos < listIds.length - 1 ? <Link className="btn" to={`/song/${listIds[listPos + 1]}${listQuery}`}>Nächster →</Link> : <span />}
         </nav>
       )}
 
@@ -171,14 +299,26 @@ export function SongPage() {
           <span className={'tag tag-' + song.type}>{TYPE_LABEL[song.type]}</span>
           {song.key && (
             <span className="fact">
-              Tonart <b>{song.type === 'chords' ? transposeKey(song.key, transpose) : song.key}</b>
+              Tonart <b>{soundingKey}</b>
+              {shapeKey && <> · Griffe in <b>{shapeKey}</b></>}
             </span>
           )}
+          {capo > 0 && <span className="fact">Kapo <b>{capo}. Bund</b></span>}
           {song.timeSignature && <span className="fact">Takt <b>{song.timeSignature}</b></span>}
           {song.tempo && <span className="fact">Tempo <b>{song.tempo} BPM</b></span>}
-          {song.capo ? <span className="fact">Kapodaster <b>{song.capo}. Bund</b></span> : null}
           {song.tuning && <span className="fact">Stimmung <b>{song.tuning}</b></span>}
         </div>
+
+        <div className="status-row">
+          <button className={'btn status-btn' + (status === 'learning' ? ' active learning' : '')} onClick={() => markStatus('learning')} aria-pressed={status === 'learning'}>
+            ✎ Übe ich
+          </button>
+          <button className={'btn status-btn' + (status === 'mastered' ? ' active mastered' : '')} onClick={() => markStatus('mastered')} aria-pressed={status === 'mastered'}>
+            ✓ Kann ich
+          </button>
+          {stats.views[song.id] && <span className="muted">{stats.views[song.id].count}× geöffnet</span>}
+        </div>
+
         {versions.length > 1 && (
           <div className="versions" aria-label="Versionen">
             <span className="tb-label">{versions.length} Versionen:</span>
@@ -197,32 +337,58 @@ export function SongPage() {
           </div>
         )}
         {song.notes && <p className="song-notes">{song.notes}</p>}
+        {capoHint && capoHint.easy > 0 && (
+          <p className="capo-hint">
+            💡 {capoHint.capo === 0 ? 'Ohne Kapo' : `Mit Kapo im ${capoHint.capo}. Bund`} sind {Math.round(capoHint.easy * 100)} % der Griffe offene Akkorde.{' '}
+            <button className="link" onClick={() => setCapo(capoHint.capo)}>Übernehmen</button>
+          </p>
+        )}
       </header>
 
       {showChords && chords.length > 0 && (
         <section className="diagrams" aria-label="Griffbilder">
           {chords.map((c) => (
-            <ChordDiagram key={c} name={c} />
+            <ChordDiagram key={c} name={c} lefty={profile.leftHanded} />
           ))}
+          <span className="diagram-hint muted">Griffbild antippen zum Anhören{simplify && ' · vereinfacht'}</span>
         </section>
       )}
 
       <article className="song-body">
-        <SongContent song={song} transpose={transpose} />
+        <SongContent song={song} transpose={offset} mapChord={mapChord} player={player} onChordClick={playChord} />
       </article>
 
       <footer className="song-end">
         {activeList && listPos >= 0 && listPos < listIds.length - 1 ? (
           <p>
             Ende · Weiter in „{activeList.name}“:{' '}
-            <Link to={`/song/${listIds[listPos + 1]}${listQuery}`}>
-              {all.find((s) => s.id === listIds[listPos + 1])?.title} →
-            </Link>
+            <Link to={`/song/${listIds[listPos + 1]}${listQuery}`}>{all.find((s) => s.id === listIds[listPos + 1])?.title} →</Link>
           </p>
         ) : (
-          <p>Ende · <Link to="/">Weitere Songs</Link></p>
+          <p>
+            Ende · {status !== 'mastered' && <><button className="link" onClick={() => markStatus('mastered')}>Als „Kann ich“ markieren</button> · </>}
+            <Link to="/fuer-dich">Was als Nächstes?</Link>
+          </p>
         )}
       </footer>
+
+      {help && (
+        <div className="modal-backdrop" onClick={() => setHelp(false)}>
+          <div className="modal" role="dialog" aria-label="Tastenkürzel" onClick={(e) => e.stopPropagation()}>
+            <h2>Tastenkürzel</h2>
+            <dl className="keys">
+              <dt><kbd>Leertaste</kbd></dt><dd>Auto-Scroll starten / anhalten</dd>
+              <dt><kbd>+</kbd> <kbd>−</kbd></dt><dd>Scroll-Tempo</dd>
+              <dt><kbd>M</kbd></dt><dd>Metronom an / aus</dd>
+              {song.type === 'tab' && <><dt><kbd>P</kbd></dt><dd>Tab abspielen / Pause</dd></>}
+              {song.type === 'chords' && <><dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Transponieren</dd><dt><kbd>S</kbd></dt><dd>Akkorde vereinfachen</dd></>}
+              <dt><kbd>Esc</kbd></dt><dd>Stopp / Schließen</dd>
+              <dt><kbd>?</kbd></dt><dd>Diese Hilfe</dd>
+            </dl>
+            <button className="btn primary" onClick={() => setHelp(false)}>Schließen</button>
+          </div>
+        </div>
+      )}
     </main>
   )
 }

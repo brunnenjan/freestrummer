@@ -6,7 +6,7 @@ import { useAllSongs } from '../lib/songs'
 import { slugify } from '../lib/storage'
 import { SongContent } from '../components/SongContent'
 import { ChordDiagram } from '../components/ChordDiagram'
-import { chordsInSheet, chordsInTab } from '../lib/parse'
+import { chordsInSheet, chordsInTab, isTabLine, isChordLine } from '../lib/parse'
 
 const CHORD_TEMPLATE = `{c: Strophe 1}
 [Am]Hier steht der [C]Text, und die [G]Akkorde
@@ -48,6 +48,7 @@ export function Editor() {
   const existing = id ? custom.songs.find((s) => s.id === id) : undefined
   const [song, setSong] = useState<Song>(() => existing ?? empty())
   const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
 
   const set = <K extends keyof Song>(k: K, v: Song[K]) => setSong((s) => ({ ...s, [k]: v }))
 
@@ -167,6 +168,21 @@ export function Editor() {
               className="source"
               value={song.source}
               onChange={(e) => set('source', e.target.value)}
+              onPaste={(e) => {
+                const text = e.clipboardData.getData('text')
+                const lines = text.split(/\r?\n/)
+                const tabLines = lines.filter(isTabLine).length
+                const chordLines = lines.filter(isChordLine).length
+                if (tabLines >= 3 && song.type !== 'tab') {
+                  set('type', 'tab')
+                  setInfo('Tab erkannt – Art auf „Fingerstyle“ gestellt.')
+                } else if (tabLines < 3 && chordLines >= 2 && song.type !== 'chords') {
+                  set('type', 'chords')
+                  setInfo('Akkordblatt erkannt – Art auf „Akkorde“ gestellt.')
+                } else if (chordLines >= 2) {
+                  setInfo('Akkorde über dem Text erkannt – Transponieren und Griffbilder funktionieren automatisch.')
+                }
+              }}
               spellCheck={false}
               rows={18}
               placeholder={song.type === 'chords' ? '[G]Amazing [C]grace …' : 'e|-0---|\nB|---1-|\n…'}
@@ -181,6 +197,7 @@ export function Editor() {
                 <li><code>{'{c: Strophe 1}'}</code> – Abschnittsüberschrift</li>
                 <li><code>{'{soc}'}</code> … <code>{'{eoc}'}</code> – Refrain</li>
                 <li><code># Hinweis</code> – Kommentarzeile</li>
+                <li>Auch das übliche Format <em>Akkordzeile über Textzeile</em> wird erkannt – einfach einfügen.</li>
               </ul>
             ) : (
               <ul>
@@ -191,6 +208,7 @@ export function Editor() {
             )}
           </details>
 
+          {info && <p className="notice" role="status">{info}</p>}
           {error && <p className="error" role="alert">{error}</p>}
           <div className="form-actions">
             <button type="submit" className="btn primary">Speichern</button>

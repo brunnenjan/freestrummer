@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
-import { HashRouter, Link, NavLink, Route, Routes, useNavigate, useParams } from 'react-router-dom'
+import { HashRouter, Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Search } from './pages/Search'
 import { ListDetail, Lists } from './pages/Lists'
+import { ForYou } from './pages/ForYou'
+import { ChordLibrary } from './pages/ChordLibrary'
+import { Tuner } from './pages/Tuner'
 import { Library } from './pages/Library'
 import { SongPage } from './pages/SongPage'
 import { Editor } from './pages/Editor'
@@ -29,6 +32,7 @@ function ThemeToggle() {
 export default function App() {
   return (
     <HashRouter>
+      <ScrollToTop />
       <header className="site-header">
         <Link to="/" className="brand">
           <Logo />
@@ -37,9 +41,12 @@ export default function App() {
         <HeaderSearch />
         <nav>
           <NavLink to="/" end>Bibliothek</NavLink>
+          <NavLink to="/fuer-dich">Für dich</NavLink>
           <NavLink to="/suche">Suche</NavLink>
+          <NavLink to="/akkorde">Akkorde</NavLink>
           <NavLink to="/listen">Listen</NavLink>
-          <NavLink to="/neu">Neuer Tab</NavLink>
+          <NavLink to="/stimmen">Stimmen</NavLink>
+          <NavLink to="/neu" className="nav-new">+ Tab</NavLink>
           <ThemeToggle />
         </nav>
       </header>
@@ -47,6 +54,9 @@ export default function App() {
         <Route path="/" element={<Library />} />
         <Route path="/song/:id" element={<SongPage />} />
         <Route path="/suche" element={<Search />} />
+        <Route path="/fuer-dich" element={<ForYou />} />
+        <Route path="/akkorde" element={<ChordLibrary />} />
+        <Route path="/stimmen" element={<Tuner />} />
         <Route path="/listen" element={<Lists />} />
         <Route path="/listen/:id" element={<ListDetail />} />
         <Route path="/neu" element={<Editor key="new" />} />
@@ -81,4 +91,13 @@ function HeaderSearch() {
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Song oder Interpret …" aria-label="Song oder Interpret suchen" />
     </form>
   )
+}
+
+/** Beim Seitenwechsel nach oben springen */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [pathname])
+  return null
 }
