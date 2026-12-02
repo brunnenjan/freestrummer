@@ -7,7 +7,7 @@ const song: Song = {
   difficulty: 'beginner',
   type: 'chords',
   chordsOnly: true,
-  genre: ['Rock', 'Indie'],
+  genre: ['Rock'],
   album: 'No Need to Argue',
   year: 1994,
   key: 'Em',

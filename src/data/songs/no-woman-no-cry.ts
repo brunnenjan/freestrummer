@@ -8,7 +8,7 @@ const song: Song = {
   type: 'chords',
   vocalRange: ['E3', 'E4'],
   chordsOnly: true,
-  genre: ['Reggae'],
+  genre: ['Pop'],
   album: 'Live!',
   year: 1975,
   key: 'C',

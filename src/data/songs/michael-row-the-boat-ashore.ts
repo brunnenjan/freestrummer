@@ -9,7 +9,7 @@ const song: Song = {
   key: 'D',
   timeSignature: '4/4',
   tempo: 84,
-  genre: ['Gospel & Spiritual', 'Folk'],
+  genre: ['Gospel', 'Folk'],
   album: 'Slave Songs of the United States (1867)',
   year: 1867,
   vocalRange: ['D4', 'B4'],

@@ -8,7 +8,7 @@ const song: Song = {
   type: 'chords',
   vocalRange: ['E3', 'F#4'],
   chordsOnly: true,
-  genre: ['Soul', 'Pop'],
+  genre: ['Soul & Blues', 'Pop'],
   album: 'Single',
   year: 1961,
   key: 'A',

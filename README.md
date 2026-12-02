@@ -14,17 +14,17 @@ npm run build    # Produktions-Build nach dist/
 
 ## Funktionen
 
-- **Bibliothek**: gruppiert nach Einsteiger / Fortgeschritten / Profi oder nach Genre, Filter nach Schwierigkeit, Art (Akkorde / Fingerstyle) und Genre, Volltextsuche (auch Album und Genre), Sortierung nach Titel.
-- **Zum Singen** (`/singen`): Stimmlage wählen (Bass, Bariton, Tenor, Alt, Mezzo, Sopran – oder eigener Bereich, Töne zum Anhören). Für jeden Song mit hinterlegtem Melodie-Umfang wird die Tonart berechnet, in der er bequem in deiner Stimme liegt (kleinste Transposition, bei Bedarf eine Oktave versetzt). Filter: „Passt ohne Transponieren“, „Passt (auch transponiert)“, „Passt fast“, Level, Genre. Der Link öffnet den Song gleich in der passenden Tonart (`?ton=+2`); auf der Songseite steht ein Hinweis „Für deine Stimme: Tonart A (+2) – Übernehmen“.
-- **Songansicht**: feste Werkzeugleiste mit Auto-Scroll (Leertaste = Play/Pause, `+`/`-` = Tempo, `Esc` = Stopp; hält am Ende an), Schriftgröße, Transponieren (bei Akkordblättern) und Griffbildern aller verwendeten Akkorde.
-- **Suche** (`/suche`): Liste aller Songs mit getrennten Feldern für Interpret, Song und Album, Genre-Chips, Interpreten-Index, Filter nach Level, Art und „Passt zu meiner Stimme“, sortierbare Spalten. Schnellsuche oben in der Kopfzeile.
+- **Songs (Startseite)**: eine einzige Song-Liste mit Suchfeld (Titel, Interpret, Album), Genre-Chips und Level. Interpret, Album, Art, Akkorde und „Passt zu meiner Stimme“ stecken unter „Mehr Filter“. Alle Filter stehen in der URL (z. B. `/#/?genre=Pop&level=beginner`). Darunter: Weiterspielen, Empfehlungen, Einsteiger-Tipps, Meine Tabs.
+- **Interpreten** (`/interpret/<Name>`): Auf der Songseite und in der Liste ist der Interpret anklickbar – die Seite zeigt alle Songs, Genres, Alben und ähnliche Interpreten. Unter jedem Song stehen „Mehr von …“ und „Ähnliche Songs“.
+- **Genres**: bewusst nur Grundtypen – Pop, Rock, Folk, Country, Soul & Blues, Gospel, Volkslied, Weihnachten, Klassik.
+- **Navigation**: Songs, Für dich, Singen, Listen und „Mehr“ (Tipps, Akkord-Lexikon, Stimmgerät, eigener Tab, Farbschema). Auf dem Handy als Leiste unten.
 - **Versionen**: Ein Song kann in mehreren Schwierigkeitsstufen vorliegen (z. B. Amazing Grace als Einsteiger-Akkorde, Fingerstyle-Solo und Jazz-Version). Auf der Songseite lässt sich zwischen den Versionen umschalten.
 - **Metronom** in der Songansicht: Start/Stopp (Taste `M`), BPM-Regler, Tap-Tempo, Schläge pro Takt mit betonter Eins, Lautstärke. Startet mit dem Tempo des Songs.
 - **Listen** (`/listen`): Favoriten (♥) und eigene Setlists anlegen, Songs hinzufügen, sortieren, entfernen. „Liste spielen“ blättert mit Vor/Zurück durch die Songs.
 - **Eigene Tabs**: Editor mit Live-Vorschau, Speicherung im Browser, Export/Import als JSON inklusive Listen (in der Bibliothek unter „Meine Tabs“).
 - **Tab-Player**: Fingerstyle-Tabs mit synthetischem Gitarrenklang abspielen – mitlaufender Cursor, Tempo 50–125 %, Zeile wiederholen (Loop), Einzählen, Klick; auf eine Tab-Zeile klicken startet dort (Taste `P`).
 - **Für dich** (`/fuer-dich`): Empfehlungen nach Level, bekannten Akkorden und Vorlieben – „Sofort spielbar“, „Nächste Stufe“, „Nur ein neuer Akkord“, „Diese Akkorde lohnen sich“, „Nächste Herausforderung“. Songs lassen sich als „Übe ich“ / „Kann ich“ markieren; gelernte Akkorde werden automatisch übernommen.
-- **Akkord-Suche**: In der Suche nach Akkorden filtern – „enthält“ oder „nur diese“ (spielbar mit genau diesen Griffen), Ein-Klick-Filter „Mit meinen Akkorden spielbar“.
+- **Akkord-Filter**: Unter „Mehr Filter“ nach Akkorden filtern – „enthält“ oder „nur diese“ (spielbar mit genau diesen Griffen), Ein-Klick-Filter „Meine Akkorde“.
 - **Akkord-Lexikon** (`/akkorde`): alle Griffe mit Griffbild, zum Anhören antippen, „kann ich“ markieren, Songs pro Akkord.
 - **Pro-Werkzeuge in der Songansicht**: Kapodaster mit Vorschlag für die leichtesten Griffe, Akkorde vereinfachen (`S`), Akkorde im Text antippen zum Anhören, Linkshänder-Griffbilder, Druckansicht / PDF, Tastenkürzel-Hilfe (`?`).
 - **Stimmgerät** (`/stimmen`): per Mikrofon mit Cent-Anzeige, Referenztöne, alternative Stimmungen (Drop D, DADGAD, Open G, Halbton tiefer), Kammerton einstellbar.
@@ -62,7 +62,7 @@ Jeder Song ist eine eigene Datei in `src/data/songs/`. Alle Dateien dort werden 
      capo: 0,                        // optional
      group: 'mein-song',             // optional: gleiche group = Versionen desselben Songs
      version: 'Einfache Akkorde',    // optional: Name dieser Version
-     genre: ['Irish & Celtic', 'Folk'], // optional, Werte aus GENRES in src/types.ts
+     genre: ['Folk'],               // optional, Werte aus GENRES in src/types.ts
      album: 'Volksweise (Irland)',   // optional: Album bzw. Sammlung/Liederbuch
      year: 1850,                     // optional
      vocalRange: ['D4', 'E5'],       // optional: tiefster/höchster Melodieton in der notierten Tonart

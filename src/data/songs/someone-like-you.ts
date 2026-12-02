@@ -8,7 +8,7 @@ const song: Song = {
   type: 'chords',
   vocalRange: ['F#3', 'D5'],
   chordsOnly: true,
-  genre: ['Pop', 'Singer-Songwriter'],
+  genre: ['Pop'],
   album: '21',
   year: 2011,
   key: 'G',

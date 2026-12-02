@@ -9,7 +9,7 @@ const song: Song = {
   key: 'G',
   timeSignature: '3/4',
   tempo: 116,
-  genre: ['Irish & Celtic', 'Folk'],
+  genre: ['Folk'],
   album: 'Volksweise (Broadside-Ballade)',
   year: 1830,
   vocalRange: ['D4', 'D5'],

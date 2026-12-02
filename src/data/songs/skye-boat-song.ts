@@ -9,7 +9,7 @@ const song: Song = {
   key: 'G',
   timeSignature: '3/4',
   tempo: 88,
-  genre: ['Irish & Celtic', 'Folk'],
+  genre: ['Folk'],
   album: 'Songs of the North (1884)',
   year: 1884,
   vocalRange: ['D4', 'E5'],

@@ -6,7 +6,7 @@ const song: Song = {
   artist: 'Traditionell (USA, 19. Jh.)',
   difficulty: 'intermediate',
   type: 'chords',
-  genre: ['Folk', 'Shanty'],
+  genre: ['Folk'],
   album: 'Volksweise (USA)',
   vocalRange: ['D4', 'E5'],
   key: 'D',

@@ -14,7 +14,7 @@ export function Lists() {
   return (
     <main className="page lists-page">
       <h1>Meine Listen</h1>
-      <p className="muted">Stell dir Setlists, Übungspläne oder Favoriten zusammen. Listen werden in diesem Browser gespeichert und beim Export in der Bibliothek mitgesichert.</p>
+      <p className="muted">Stell dir Setlists, Übungspläne oder Favoriten zusammen. Listen werden in diesem Browser gespeichert und beim Sichern auf der Startseite (unter „Meine Tabs“) mitgespeichert.</p>
 
       <form
         className="new-list"

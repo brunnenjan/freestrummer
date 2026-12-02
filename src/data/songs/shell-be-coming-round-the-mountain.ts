@@ -9,7 +9,7 @@ const song: Song = {
   key: 'G',
   timeSignature: '4/4',
   tempo: 120,
-  genre: ['Folk', 'Kinderlied'],
+  genre: ['Folk', 'Volkslied'],
   album: 'The American Songbag (1927)',
   year: 1927,
   vocalRange: ['D4', 'D5'],

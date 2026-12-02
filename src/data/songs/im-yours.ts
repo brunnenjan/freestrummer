@@ -8,7 +8,7 @@ const song: Song = {
   type: 'chords',
   vocalRange: ['G2', 'E4'],
   chordsOnly: true,
-  genre: ['Pop', 'Reggae'],
+  genre: ['Pop'],
   album: 'We Sing. We Dance. We Steal Things.',
   year: 2008,
   key: 'G',

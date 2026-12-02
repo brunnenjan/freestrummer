@@ -6,7 +6,7 @@ const song: Song = {
   artist: 'John Newton (Text, 1779) · Traditionell',
   difficulty: 'beginner',
   type: 'chords',
-  genre: ['Gospel & Spiritual'],
+  genre: ['Gospel'],
   album: 'Olney Hymns (1779)',
   year: 1779,
   vocalRange: ['D4', 'D5'],

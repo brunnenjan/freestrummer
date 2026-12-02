@@ -9,7 +9,7 @@ const song: Song = {
   key: 'D',
   timeSignature: '4/4',
   tempo: 100,
-  genre: ['Kinderlied', 'Volkslied'],
+  genre: ['Volkslied'],
   album: 'Volksweise',
   year: 1843,
   vocalRange: ['D4', 'D5'],

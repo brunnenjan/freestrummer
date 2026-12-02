@@ -8,7 +8,7 @@ const song: Song = {
   type: 'chords',
   vocalRange: ['D3', 'F#4'],
   chordsOnly: true,
-  genre: ['Pop', 'Indie'],
+  genre: ['Pop', 'Rock'],
   album: 'All That We Needed',
   year: 2005,
   key: 'D',

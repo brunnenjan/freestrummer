@@ -69,7 +69,7 @@ export function Editor() {
     return (
       <main className="page">
         <h1>Nicht gefunden</h1>
-        <p>Nur eigene Songs können bearbeitet werden. <Link to="/">Zur Übersicht</Link></p>
+        <p>Nur eigene Songs können bearbeitet werden. <Link to="/">Zu den Songs</Link></p>
       </main>
     )
   }

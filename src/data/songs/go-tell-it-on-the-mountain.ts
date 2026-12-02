@@ -9,7 +9,7 @@ const song: Song = {
   key: 'G',
   timeSignature: '4/4',
   tempo: 100,
-  genre: ['Gospel & Spiritual', 'Weihnachten'],
+  genre: ['Gospel', 'Weihnachten'],
   album: 'Folk Songs of the American Negro (1907)',
   year: 1907,
   vocalRange: ['D4', 'D5'],

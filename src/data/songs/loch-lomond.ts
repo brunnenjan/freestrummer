@@ -9,7 +9,7 @@ const song: Song = {
   key: 'G',
   timeSignature: '4/4',
   tempo: 84,
-  genre: ['Irish & Celtic', 'Folk'],
+  genre: ['Folk'],
   album: 'Vocal Melodies of Scotland (1841)',
   year: 1841,
   vocalRange: ['D4', 'E5'],

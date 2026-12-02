@@ -6,7 +6,7 @@ const song: Song = {
   artist: 'Traditionell (USA, Spiritual)',
   difficulty: 'beginner',
   type: 'chords',
-  genre: ['Gospel & Spiritual'],
+  genre: ['Gospel'],
   album: 'Spiritual (USA)',
   vocalRange: ['G4', 'D5'],
   key: 'G',

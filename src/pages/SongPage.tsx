@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { useAllSongs, versionsOf } from '../lib/songs'
+import { artistName, artistPath, groupOf, groupSongs, songsByArtist, useAllSongs, versionsOf } from '../lib/songs'
+import { SongGroupRow } from '../components/SongGroupRow'
 import { useLists } from '../lib/lists'
 import { useAutoScroll } from '../lib/useAutoScroll'
 import { useLocalSetting } from '../lib/storage'
@@ -208,6 +209,16 @@ export function SongPage() {
   }
 
   const versions = versionsOf(all, song)
+  const moreByArtist = groupSongs(songsByArtist(all, artistName(song.artist)).filter((s) => groupOf(s) !== groupOf(song)))
+  // Ähnlich: gleiches Haupt-Genre, anderer Interpret, Level möglichst nah
+  const similar = groupSongs(
+    all.filter((s) => groupOf(s) !== groupOf(song) && artistName(s.artist) !== artistName(song.artist) && !!song.genre?.[0] && s.genre?.[0] === song.genre[0]),
+  )
+    .sort((a, b) => {
+      const lv = (g: (typeof a)) => Math.abs(['beginner', 'intermediate', 'advanced'].indexOf(g.versions[0].difficulty) - ['beginner', 'intermediate', 'advanced'].indexOf(song.difficulty))
+      return lv(a) - lv(b) || (a.title < b.title ? -1 : 1)
+    })
+    .slice(0, 4)
   const tips = songTips(song, chords, { capoHint: capoHint && capoHint.easy > 0 ? capoHint : null, known: profile.onboarded ? profile.knownChords : [] })
   // Tonarten −6 … +6 plus die aktuelle, falls weiter weg
   const keyOptions = [...new Set([...Array.from({ length: 13 }, (_, i) => i - 6), transpose])].sort((a, b) => a - b)
@@ -345,10 +356,12 @@ export function SongPage() {
 
       <header className="song-header">
         <h1>{song.title}</h1>
-        <p className="song-artist">{song.artist}</p>
+        <p className="song-artist">
+          <Link to={artistPath(song.artist)} className="artist-link" title={`Alle Songs von ${artistName(song.artist)}`}>{song.artist}</Link>
+        </p>
         <div className="song-facts">
           <DifficultyBadge level={song.difficulty} />
-          <span className={'tag tag-' + song.type}>{TYPE_LABEL[song.type]}</span>
+          {song.type === 'tab' && <span className="tag tag-tab">{TYPE_LABEL.tab}</span>}
           {song.key && (
             <span className="fact">
               Tonart <b>{soundingKey}</b>
@@ -356,23 +369,15 @@ export function SongPage() {
             </span>
           )}
           {capo > 0 && <span className="fact">Kapo <b>{capo}. Bund</b></span>}
-          {song.timeSignature && <span className="fact">Takt <b>{song.timeSignature}</b></span>}
-          {song.tempo && <span className="fact">Tempo <b>{song.tempo} BPM</b></span>}
           {song.tuning && <span className="fact">Stimmung <b>{song.tuning}</b></span>}
           {song.genre?.map((g) => (
-            <Link key={g} to={`/suche?genre=${encodeURIComponent(g)}`} className="tag tag-genre">{g}</Link>
+            <Link key={g} to={`/?genre=${encodeURIComponent(g)}`} className="tag tag-genre">{g}</Link>
           ))}
-          {song.album && (
-            <Link to={`/suche?album=${encodeURIComponent(song.album)}`} className="fact fact-link">
-              Album <b>{song.album}</b>{song.year && !song.album.includes(String(song.year)) ? ` (${song.year})` : ''}
-            </Link>
-          )}
-          {song.chordsOnly && <span className="tag tag-chartonly" title="Urheberrechtlich geschützter Song: nur Akkorde, Ablauf und Rhythmus – den Text kennst du oder findest ihn in lizenzierten Quellen.">Akkord-Chart ohne Text</span>}
         </div>
 
         {song.chordsOnly && (
           <p className="chart-note">
-            Akkord-Chart ohne Liedtext (urheberrechtlich geschützt).{' '}
+            Nur Akkorde, ohne Liedtext (urheberrechtlich geschützt).{' '}
             <Link to={`/neu?von=${song.id}`}>✍️ Eigenen Text einfügen</Link> – z. B. aus deinem Songbuch; bleibt nur in deinem Browser.
           </p>
         )}
@@ -425,6 +430,21 @@ export function SongPage() {
 
       <section className="song-extras" id="song-extras" aria-label="Zum Song">
         <h2>Zum Song</h2>
+        {(song.timeSignature || song.tempo || song.album) && (
+          <p className="song-info muted">
+            {[
+              song.timeSignature && `Takt ${song.timeSignature}`,
+              song.tempo && `Tempo ${song.tempo} BPM`,
+            ].filter(Boolean).join(' · ')}
+            {song.album && (
+              <>
+                {(song.timeSignature || song.tempo) && ' · '}
+                Album <Link to={`/?album=${encodeURIComponent(song.album)}`}>{song.album}</Link>
+                {song.year && !song.album.includes(String(song.year)) ? ` (${song.year})` : ''}
+              </>
+            )}
+          </p>
+        )}
 
         {tips.length > 0 && (
           <details className="song-tips" open={song.difficulty === 'beginner' || profile.level === 'beginner'}>
@@ -468,6 +488,30 @@ export function SongPage() {
           </p>
         )}
       </section>
+
+      {(moreByArtist.length > 0 || similar.length > 0) && (
+        <section className="more-songs">
+          {moreByArtist.length > 0 && (
+            <>
+              <h2>
+                Mehr von <Link to={artistPath(song.artist)}>{artistName(song.artist)}</Link>
+              </h2>
+              <ul className="song-list group-list">
+                {moreByArtist.slice(0, 5).map((g) => <SongGroupRow key={g.key} group={g} hideArtist status={(id) => stats.status[id]} />)}
+              </ul>
+              {moreByArtist.length > 5 && <Link to={artistPath(song.artist)} className="link more">Alle {moreByArtist.length + 1} Songs →</Link>}
+            </>
+          )}
+          {similar.length > 0 && (
+            <>
+              <h2>Ähnliche Songs</h2>
+              <ul className="song-list group-list">
+                {similar.map((g) => <SongGroupRow key={g.key} group={g} status={(id) => stats.status[id]} />)}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
 
       <footer className="song-end">
         {activeList && listPos >= 0 && listPos < listIds.length - 1 ? (

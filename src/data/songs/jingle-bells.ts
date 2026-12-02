@@ -9,7 +9,7 @@ const song: Song = {
   key: 'G',
   timeSignature: '4/4',
   tempo: 120,
-  genre: ['Weihnachten', 'Kinderlied'],
+  genre: ['Weihnachten', 'Volkslied'],
   album: 'One Horse Open Sleigh (1857)',
   year: 1857,
   vocalRange: ['D4', 'D5'],

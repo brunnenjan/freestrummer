@@ -19,7 +19,7 @@ export function Tips() {
           <span className="diagram-hint muted">Antippen zum Anhören</span>
         </div>
         <p>
-          <Link to={`/suche?akkorde=${FIRST_CHORDS.join(',')}&modus=nur`} className="btn primary">Songs mit genau diesen Akkorden</Link>
+          <Link to={`/?akkorde=${FIRST_CHORDS.join(',')}&modus=nur`} className="btn primary">Songs mit genau diesen Akkorden</Link>
         </p>
       </section>
 

@@ -49,23 +49,28 @@ export const GENRES = [
   'Pop',
   'Rock',
   'Folk',
-  'Singer-Songwriter',
   'Country',
-  'Blues',
-  'Soul',
-  'Reggae',
-  'Indie',
-  'Gospel & Spiritual',
-  'Irish & Celtic',
-  'Shanty',
+  'Soul & Blues',
+  'Gospel',
   'Volkslied',
   'Weihnachten',
-  'Kinderlied',
   'Klassik',
-  'Flamenco & Spanisch',
-  'Etüde',
 ] as const
 export type Genre = (typeof GENRES)[number]
+
+/** Ältere, feinere Genres (z. B. in importierten eigenen Songs) auf die Grundtypen abbilden */
+const GENRE_ALIASES: Record<string, Genre> = {
+  'Singer-Songwriter': 'Pop', Reggae: 'Pop', Indie: 'Rock', 'Irish & Celtic': 'Folk', Shanty: 'Folk',
+  Soul: 'Soul & Blues', Blues: 'Soul & Blues', 'Gospel & Spiritual': 'Gospel', Kinderlied: 'Volkslied',
+  Etüde: 'Klassik', 'Flamenco & Spanisch': 'Klassik',
+}
+export function basicGenres(genres: readonly string[] | undefined): Genre[] | undefined {
+  if (!genres) return undefined
+  const out = genres
+    .map((g) => ((GENRES as readonly string[]).includes(g) ? (g as Genre) : GENRE_ALIASES[g]))
+    .filter((g): g is Genre => !!g)
+  return [...new Set(out)]
+}
 
 export const DIFFICULTIES: Difficulty[] = ['beginner', 'intermediate', 'advanced']
 

@@ -6,7 +6,7 @@ const song: Song = {
   artist: 'Traditionell (USA, 19. Jh.)',
   difficulty: 'advanced',
   type: 'chords',
-  genre: ['Gospel & Spiritual', 'Folk'],
+  genre: ['Gospel', 'Folk'],
   album: 'Volksweise (USA)',
   year: 1858,
   vocalRange: ['E4', 'E5'],

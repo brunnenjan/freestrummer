@@ -9,7 +9,7 @@ const song: Song = {
   key: 'G',
   timeSignature: '4/4',
   tempo: 108,
-  genre: ['Volkslied', 'Kinderlied'],
+  genre: ['Volkslied'],
   album: 'Die schöne Müllerin (Gedichte, 1821)',
   year: 1844,
   vocalRange: ['D4', 'D5'],

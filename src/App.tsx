@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { HashRouter, Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Search } from './pages/Search'
+import { Songs } from './pages/Songs'
+import { Artist } from './pages/Artist'
 import { ListDetail, Lists } from './pages/Lists'
 import { ForYou } from './pages/ForYou'
 import { Sing } from './pages/Sing'
 import { Tips } from './pages/Tips'
 import { ChordLibrary } from './pages/ChordLibrary'
 import { Tuner } from './pages/Tuner'
-import { Library } from './pages/Library'
 import { SongPage } from './pages/SongPage'
 import { Editor } from './pages/Editor'
 import { Logo } from './components/Logo'
@@ -31,6 +31,55 @@ function ThemeToggle() {
   )
 }
 
+const NAV: { to: string; label: string; short?: string; icon: string }[] = [
+  { to: '/', label: 'Songs', icon: '♫' },
+  { to: '/fuer-dich', label: 'Für dich', icon: '★' },
+  { to: '/singen', label: 'Singen', icon: '🎤' },
+  { to: '/listen', label: 'Listen', icon: '♥' },
+]
+
+const MORE = [
+  { to: '/tipps', label: '🌱 Tipps für Einsteiger' },
+  { to: '/akkorde', label: '🎼 Akkord-Lexikon' },
+  { to: '/stimmen', label: '🎚 Stimmgerät' },
+  { to: '/neu', label: '✚ Eigenen Tab anlegen' },
+]
+
+/** „Mehr“: selten genutzte Bereiche und Farbschema – oben als Dropdown, auf dem Handy als Blatt von unten */
+function MoreMenu({ tab }: { tab?: boolean }) {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const { pathname } = useLocation()
+  const active = MORE.some((m) => pathname.startsWith(m.to))
+  useEffect(() => setOpen(false), [pathname])
+  useEffect(() => {
+    if (!open) return
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false)
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', close)
+    window.addEventListener('keydown', key)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      window.removeEventListener('keydown', key)
+    }
+  }, [open])
+  return (
+    <div className={'more-menu' + (tab ? ' in-tabbar' : '')} ref={ref}>
+      <button className={'more-btn' + (active || open ? ' active' : '')} onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-haspopup="menu">
+        {tab ? <><span className="tab-icon" aria-hidden>☰</span><span>Mehr</span></> : 'Mehr ▾'}
+      </button>
+      {open && (
+        <div className="more-pop" role="menu">
+          {MORE.map((m) => (
+            <NavLink key={m.to} to={m.to} role="menuitem">{m.label}</NavLink>
+          ))}
+          <div className="more-theme"><span>Farbschema</span><ThemeToggle /></div>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function App() {
   return (
     <HashRouter>
@@ -41,23 +90,27 @@ export default function App() {
           <span>Saitenblatt</span>
         </Link>
         <HeaderSearch />
-        <nav>
-          <NavLink to="/" end>Bibliothek</NavLink>
-          <NavLink to="/fuer-dich">Für dich</NavLink>
-          <NavLink to="/suche">Suche</NavLink>
-          <NavLink to="/singen">Singen</NavLink>
-          <NavLink to="/akkorde">Akkorde</NavLink>
-          <NavLink to="/listen">Listen</NavLink>
-          <NavLink to="/stimmen">Stimmen</NavLink>
-          <NavLink to="/tipps">Tipps</NavLink>
-          <NavLink to="/neu" className="nav-new">+ Tab</NavLink>
-          <ThemeToggle />
+        <nav className="main-nav" aria-label="Hauptmenü">
+          {NAV.map((n) => (
+            <NavLink key={n.to} to={n.to} end={n.to === '/'}>{n.label}</NavLink>
+          ))}
+          <MoreMenu />
         </nav>
       </header>
+      <nav className="tabbar" aria-label="Hauptmenü">
+        {NAV.map((n) => (
+          <NavLink key={n.to} to={n.to} end={n.to === '/'}>
+            <span className="tab-icon" aria-hidden>{n.icon}</span>
+            <span>{n.short ?? n.label}</span>
+          </NavLink>
+        ))}
+        <MoreMenu tab />
+      </nav>
       <Routes>
-        <Route path="/" element={<Library />} />
+        <Route path="/" element={<Songs />} />
+        <Route path="/interpret/:name" element={<Artist />} />
         <Route path="/song/:id" element={<SongPage />} />
-        <Route path="/suche" element={<Search />} />
+        <Route path="/suche" element={<Songs />} />
         <Route path="/fuer-dich" element={<ForYou />} />
         <Route path="/singen" element={<Sing />} />
         <Route path="/tipps" element={<Tips />} />
@@ -67,7 +120,7 @@ export default function App() {
         <Route path="/listen/:id" element={<ListDetail />} />
         <Route path="/neu" element={<NewEditor />} />
         <Route path="/bearbeiten/:id" element={<EditorWithKey />} />
-        <Route path="*" element={<Library />} />
+        <Route path="*" element={<Songs />} />
       </Routes>
       <footer className="site-footer">
         Saitenblatt · gemeinfreie Songs, eigene Arrangements und Akkord-Charts · eigene Tabs bleiben lokal in deinem Browser
@@ -89,13 +142,15 @@ function EditorWithKey() {
 function HeaderSearch() {
   const [q, setQ] = useState('')
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+  if (pathname === '/' || pathname === '/suche') return <span className="header-spacer" />
   return (
     <form
       className="header-search"
       role="search"
       onSubmit={(e) => {
         e.preventDefault()
-        navigate(q.trim() ? `/suche?q=${encodeURIComponent(q.trim())}` : '/suche')
+        navigate(q.trim() ? `/?q=${encodeURIComponent(q.trim())}` : '/')
         setQ('')
       }}
     >

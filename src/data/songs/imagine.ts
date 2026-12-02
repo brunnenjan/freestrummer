@@ -8,7 +8,7 @@ const song: Song = {
   type: 'chords',
   vocalRange: ['C3', 'E4'],
   chordsOnly: true,
-  genre: ['Pop', 'Singer-Songwriter'],
+  genre: ['Pop'],
   album: 'Imagine',
   year: 1971,
   key: 'C',

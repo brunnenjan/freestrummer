@@ -8,7 +8,7 @@ const song: Song = {
   type: 'chords',
   vocalRange: ['B2', 'B4'],
   chordsOnly: true,
-  genre: ['Rock', 'Indie'],
+  genre: ['Rock'],
   album: 'Pablo Honey',
   year: 1993,
   key: 'G',

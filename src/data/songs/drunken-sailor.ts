@@ -6,7 +6,7 @@ const song: Song = {
   artist: 'Seemannslied (traditionell)',
   difficulty: 'beginner',
   type: 'chords',
-  genre: ['Shanty'],
+  genre: ['Folk'],
   album: 'Volksweise (Seemannslied)',
   year: 1839,
   vocalRange: ['C4', 'A4'],

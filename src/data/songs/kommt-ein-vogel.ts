@@ -6,7 +6,7 @@ const song: Song = {
   artist: 'Volkslied (Deutschland, 19. Jh.)',
   difficulty: 'beginner',
   type: 'chords',
-  genre: ['Volkslied', 'Kinderlied'],
+  genre: ['Volkslied'],
   album: 'Volksweise (Deutschland)',
   vocalRange: ['C4', 'A4'],
   key: 'C',

@@ -6,7 +6,7 @@ const song: Song = {
   artist: "Saitenblatt-Studie (im traditionellen Flamenco-Stil)",
   difficulty: 'advanced',
   type: 'tab',
-  genre: ['Flamenco & Spanisch', 'Etüde'],
+  genre: ['Klassik'],
   album: 'Saitenblatt-Studien',
   key: "E (phrygisch)",
   timeSignature: '3/4',

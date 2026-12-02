@@ -2,13 +2,16 @@ import { useMemo } from 'react'
 import { seedSongs } from '../data/songs'
 import { useCustomSongs } from './storage'
 import type { Song } from '../types'
-import { DIFFICULTIES } from '../types'
+import { basicGenres, DIFFICULTIES } from '../types'
 
 export const groupOf = (s: Song) => s.group ?? s.id
 
 export function useAllSongs() {
   const custom = useCustomSongs()
-  const all = useMemo<Song[]>(() => [...custom.songs, ...seedSongs], [custom.songs])
+  const all = useMemo<Song[]>(
+    () => [...custom.songs.map((s) => (s.genre ? { ...s, genre: basicGenres(s.genre) } : s)), ...seedSongs],
+    [custom.songs],
+  )
   return { all, custom }
 }
 
@@ -55,4 +58,13 @@ export function matches(haystack: string, query: string): boolean {
 /** Kurzname für die Interpreten-Liste: "John Newton (Text, 1779) · Traditionell" → "John Newton" */
 export function artistName(artist: string): string {
   return artist.split('·')[0].replace(/\(.*?\)/g, '').trim() || artist
+}
+
+/** Link zur Interpreten-Seite */
+export const artistPath = (artist: string) => `/interpret/${encodeURIComponent(artistName(artist))}`
+
+/** Alle Songs eines Interpreten (exakter Vergleich des Hauptnamens) */
+export function songsByArtist(all: Song[], name: string): Song[] {
+  const n = norm(name)
+  return all.filter((s) => norm(artistName(s.artist)) === n)
 }

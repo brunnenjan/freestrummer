@@ -8,7 +8,7 @@ const song: Song = {
   type: 'chords',
   vocalRange: ['E3', 'A4'],
   chordsOnly: true,
-  genre: ['Singer-Songwriter', 'Folk'],
+  genre: ['Pop', 'Folk'],
   album: 'Various Positions',
   year: 1984,
   key: 'C',

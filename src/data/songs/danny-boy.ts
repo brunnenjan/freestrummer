@@ -6,7 +6,7 @@ const song: Song = {
   artist: 'Frederic Weatherly (Text, 1913) · Londonderry Air (traditionell)',
   difficulty: 'intermediate',
   type: 'chords',
-  genre: ['Irish & Celtic', 'Folk'],
+  genre: ['Folk'],
   album: 'Londonderry Air (Petrie Collection, 1855)',
   year: 1913,
   vocalRange: ['G3', 'C5'],

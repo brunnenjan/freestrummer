@@ -38,7 +38,7 @@ export function ChordLibrary() {
     <main className="page chord-lib">
       <h1>Akkord-Lexikon</h1>
       <p className="muted">
-        Alle Griffe aus der Bibliothek und die wichtigsten Standardgriffe. Griffbild anklicken zum Anhören, „kann ich“ markieren für bessere
+        Alle Griffe aus den Songs und die wichtigsten Standardgriffe. Griffbild anklicken zum Anhören, „kann ich“ markieren für bessere
         Empfehlungen, Songzahl anklicken für alle Songs mit diesem Akkord.
       </p>
       <div className="filter-row lib-filters">
@@ -64,7 +64,7 @@ export function ChordLibrary() {
             <div key={c} className={'chord-card' + (isKnown ? ' known' : '')}>
               <ChordDiagram name={c} lefty={profile.leftHanded} />
               {n > 0 ? (
-                <Link to={`/suche?akkorde=${encodeURIComponent(c)}`} className="chord-uses">{n} {n === 1 ? 'Song' : 'Songs'}</Link>
+                <Link to={`/?akkorde=${encodeURIComponent(c)}`} className="chord-uses">{n} {n === 1 ? 'Song' : 'Songs'}</Link>
               ) : (
                 <span className="chord-uses muted">–</span>
               )}

@@ -9,7 +9,7 @@ const song: Song = {
   key: 'D',
   timeSignature: '2/4',
   tempo: 100,
-  genre: ['Weihnachten', 'Gospel & Spiritual'],
+  genre: ['Weihnachten', 'Gospel'],
   album: 'The Psalms of David Imitated (1719)',
   year: 1839,
   vocalRange: ['D4', 'D5'],

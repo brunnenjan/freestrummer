@@ -6,7 +6,7 @@ const song: Song = {
   artist: "Traditionell (USA)",
   difficulty: 'advanced',
   type: 'tab',
-  genre: ['Folk', 'Blues'],
+  genre: ['Folk', 'Soul & Blues'],
   album: 'Volksweise (USA)',
   group: 'house-of-the-rising-sun',
   version: "Fingerstyle-Solo",

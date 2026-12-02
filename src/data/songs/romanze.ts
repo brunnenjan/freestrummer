@@ -6,7 +6,7 @@ const song: Song = {
   artist: "Anonym (19. Jh.)",
   difficulty: 'intermediate',
   type: 'tab',
-  genre: ['Klassik', 'Flamenco & Spanisch'],
+  genre: ['Klassik'],
   album: 'Romance Anónimo (19. Jh.)',
   key: "Em",
   timeSignature: '3/4',

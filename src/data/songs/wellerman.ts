@@ -9,7 +9,7 @@ const song: Song = {
   key: 'Am',
   timeSignature: '4/4',
   tempo: 100,
-  genre: ['Shanty', 'Folk'],
+  genre: ['Folk'],
   album: 'Volksweise',
   year: 1870,
   vocalRange: ['E4', 'F5'],

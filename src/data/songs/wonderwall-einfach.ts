@@ -8,7 +8,7 @@ const song: Song = {
   type: 'chords',
   vocalRange: ['B2', 'D4'],
   chordsOnly: true,
-  genre: ['Rock', 'Indie'],
+  genre: ['Rock'],
   album: "(What's the Story) Morning Glory? (1995)",
   year: 1995,
   key: 'Em',

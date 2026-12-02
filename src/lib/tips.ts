@@ -84,7 +84,7 @@ export const BEGINNER_GUIDE: Guide[] = [
     title: 'Die ersten Akkorde',
     points: [
       'Starte mit Em, Am, C, G und D – damit kannst du hunderte Songs begleiten.',
-      'Viele Einsteiger-Songs in Saitenblatt brauchen nur drei oder vier dieser Griffe. Filter „Mit meinen Akkorden spielbar“ in der Suche zeigt sie dir.',
+      'Viele Einsteiger-Songs in Saitenblatt brauchen nur drei oder vier dieser Griffe. Unter „Mehr Filter“ → „✓ Meine Akkorde“ findest du sie.',
       'F und Bm sind Barré-Griffe und am Anfang schwer. Nutze „Akkorde vereinfachen“ (Taste S) oder einen Kapo, bis sie sitzen.',
     ],
   },

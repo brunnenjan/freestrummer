@@ -6,7 +6,7 @@ const song: Song = {
   artist: 'Traditionell (Irland)',
   difficulty: 'intermediate',
   type: 'chords',
-  genre: ['Irish & Celtic', 'Folk'],
+  genre: ['Folk'],
   album: 'Volksweise (Irland)',
   vocalRange: ['D4', 'E5'],
   key: 'G',

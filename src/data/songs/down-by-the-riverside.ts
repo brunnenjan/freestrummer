@@ -9,7 +9,7 @@ const song: Song = {
   key: 'G',
   timeSignature: '4/4',
   tempo: 110,
-  genre: ['Gospel & Spiritual', 'Folk'],
+  genre: ['Gospel', 'Folk'],
   album: 'Plantation Melodies (1918)',
   year: 1918,
   vocalRange: ['D4', 'D5'],

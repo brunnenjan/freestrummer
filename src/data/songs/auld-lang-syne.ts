@@ -6,7 +6,7 @@ const song: Song = {
   artist: 'Robert Burns (Text, 1788) · Traditionell',
   difficulty: 'beginner',
   type: 'chords',
-  genre: ['Irish & Celtic', 'Folk'],
+  genre: ['Folk'],
   album: 'Scots Musical Museum (1796)',
   year: 1788,
   vocalRange: ['D4', 'E5'],
