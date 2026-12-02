@@ -1,0 +1,169 @@
+import { useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import type { Difficulty, Song, SongType } from '../types'
+import { DIFFICULTIES, DIFFICULTY_LABEL, TYPE_LABEL } from '../types'
+import { DifficultyBadge } from '../components/DifficultyBadge'
+import { useAllSongs } from '../lib/songs'
+import { exportSongs, parseImportFile, useLocalSetting } from '../lib/storage'
+
+type SortMode = 'difficulty' | 'title'
+
+export function Library() {
+  const { all, custom } = useAllSongs()
+  const [query, setQuery] = useState('')
+  const [levels, setLevels] = useLocalSetting<Difficulty[]>('filter.levels', [])
+  const [type, setType] = useLocalSetting<SongType | 'all'>('filter.type', 'all')
+  const [sort, setSort] = useLocalSetting<SortMode>('sort', 'difficulty')
+  const [message, setMessage] = useState('')
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return all.filter(
+      (s) =>
+        (!levels.length || levels.includes(s.difficulty)) &&
+        (type === 'all' || s.type === type) &&
+        (!q || `${s.title} ${s.artist} ${s.key ?? ''}`.toLowerCase().includes(q)),
+    )
+  }, [all, query, levels, type])
+
+  const groups = useMemo(() => {
+    const byTitle = (a: Song, b: Song) => a.title.localeCompare(b.title, 'de')
+    if (sort === 'title') return [{ key: 'all', label: 'Alle Songs A–Z', songs: [...filtered].sort(byTitle) }]
+    return DIFFICULTIES.map((d) => ({
+      key: d,
+      label: DIFFICULTY_LABEL[d],
+      songs: filtered.filter((s) => s.difficulty === d).sort(byTitle),
+    })).filter((g) => g.songs.length)
+  }, [filtered, sort])
+
+  const toggleLevel = (d: Difficulty) =>
+    setLevels(levels.includes(d) ? levels.filter((x) => x !== d) : [...levels, d])
+
+  const onImport = async (file: File | undefined) => {
+    if (!file) return
+    try {
+      const songs = await parseImportFile(file)
+      const n = custom.importMany(songs)
+      setMessage(`${n} ${n === 1 ? 'Song' : 'Songs'} importiert.`)
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'Import fehlgeschlagen.')
+    }
+    if (fileRef.current) fileRef.current.value = ''
+  }
+
+  return (
+    <main className="page library">
+      <section className="hero">
+        <h1>Akkorde & Tabs zum Mitspielen</h1>
+        <p>
+          Freie Songs aus Volksmusik, Klassik und Tradition – sortiert nach Schwierigkeit, mit Auto-Scroll,
+          Transponieren und Griffbildern. Eigene Tabs bleiben lokal in deinem Browser.
+        </p>
+      </section>
+
+      <div className="filters" role="search">
+        <input
+          type="search"
+          className="search"
+          placeholder="Titel, Komponist oder Tonart suchen …"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label="Suche"
+        />
+        <div className="filter-row">
+          <div className="chips" aria-label="Schwierigkeit">
+            {DIFFICULTIES.map((d) => (
+              <button
+                key={d}
+                className={'chip' + (levels.includes(d) ? ' active' : '')}
+                aria-pressed={levels.includes(d)}
+                onClick={() => toggleLevel(d)}
+              >
+                <DifficultyBadge level={d} compact /> {DIFFICULTY_LABEL[d]}
+              </button>
+            ))}
+          </div>
+          <div className="chips" aria-label="Art">
+            {(['all', 'chords', 'tab'] as const).map((t) => (
+              <button
+                key={t}
+                className={'chip' + (type === t ? ' active' : '')}
+                aria-pressed={type === t}
+                onClick={() => setType(t)}
+              >
+                {t === 'all' ? 'Alle' : TYPE_LABEL[t]}
+              </button>
+            ))}
+          </div>
+          <label className="sort">
+            Sortieren
+            <select value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
+              <option value="difficulty">nach Schwierigkeit</option>
+              <option value="title">nach Titel</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      {groups.length === 0 && (
+        <p className="empty">
+          Nichts gefunden. <button className="link" onClick={() => { setQuery(''); setLevels([]); setType('all') }}>Filter zurücksetzen</button>
+        </p>
+      )}
+
+      {groups.map((g) => (
+        <section key={g.key} className="group">
+          <h2 className="group-title">
+            {g.key !== 'all' && <DifficultyBadge level={g.key as Difficulty} compact />}
+            {g.label} <span className="count">{g.songs.length}</span>
+          </h2>
+          <ul className="song-list">
+            {g.songs.map((s) => (
+              <li key={s.id}>
+                <Link to={`/song/${s.id}`} className="song-row">
+                  <span className="song-main">
+                    <span className="song-title">{s.title}</span>
+                    <span className="song-artist">{s.artist}</span>
+                  </span>
+                  <span className="song-meta">
+                    {s.custom && <span className="tag tag-own">Eigener</span>}
+                    <span className={'tag tag-' + s.type}>{TYPE_LABEL[s.type]}</span>
+                    {s.key && <span className="tag tag-key">{s.key}</span>}
+                    <DifficultyBadge level={s.difficulty} compact />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <section className="own-box">
+        <div>
+          <h2>Meine Tabs</h2>
+          <p>
+            {custom.songs.length
+              ? `${custom.songs.length} eigene ${custom.songs.length === 1 ? 'Song' : 'Songs'} in diesem Browser gespeichert.`
+              : 'Noch keine eigenen Songs. Schreib oder füge ein Akkordblatt oder einen Tab ein.'}
+          </p>
+          {message && <p className="notice" role="status">{message}</p>}
+        </div>
+        <div className="own-actions">
+          <Link to="/neu" className="btn primary">+ Eigenen Tab anlegen</Link>
+          <button className="btn" onClick={() => exportSongs(custom.songs)} disabled={!custom.songs.length}>
+            Exportieren (JSON)
+          </button>
+          <button className="btn" onClick={() => fileRef.current?.click()}>Importieren</button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(e) => onImport(e.target.files?.[0])}
+          />
+        </div>
+      </section>
+    </main>
+  )
+}

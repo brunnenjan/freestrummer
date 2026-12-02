@@ -1,0 +1,128 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { Song } from '../types'
+import { DIFFICULTIES } from '../types'
+
+const KEY = 'saitenblatt.customSongs.v1'
+
+function read(): Song[] {
+  try {
+    const raw = localStorage.getItem(KEY)
+    const data = raw ? JSON.parse(raw) : []
+    return Array.isArray(data) ? data.filter(isSong) : []
+  } catch {
+    return []
+  }
+}
+
+function write(songs: Song[]) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(songs))
+  } catch {
+    /* Speicher voll oder blockiert */
+  }
+  window.dispatchEvent(new Event('saitenblatt:songs'))
+}
+
+export function isSong(x: unknown): x is Song {
+  const s = x as Song
+  return (
+    !!s &&
+    typeof s.id === 'string' &&
+    typeof s.title === 'string' &&
+    typeof s.source === 'string' &&
+    DIFFICULTIES.includes(s.difficulty) &&
+    (s.type === 'chords' || s.type === 'tab')
+  )
+}
+
+export function slugify(text: string): string {
+  return (
+    text
+      .toLowerCase()
+      .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+      .normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'song'
+  )
+}
+
+/** Eigene Songs aus localStorage, synchron über Tabs hinweg */
+export function useCustomSongs() {
+  const [songs, setSongs] = useState<Song[]>(read)
+
+  useEffect(() => {
+    const sync = () => setSongs(read())
+    window.addEventListener('saitenblatt:songs', sync)
+    window.addEventListener('storage', sync)
+    return () => {
+      window.removeEventListener('saitenblatt:songs', sync)
+      window.removeEventListener('storage', sync)
+    }
+  }, [])
+
+  const save = useCallback((song: Song) => {
+    const list = read()
+    const i = list.findIndex((s) => s.id === song.id)
+    const next = { ...song, custom: true, updatedAt: Date.now() }
+    if (i >= 0) list[i] = next
+    else list.push(next)
+    write(list)
+  }, [])
+
+  const remove = useCallback((id: string) => {
+    write(read().filter((s) => s.id !== id))
+  }, [])
+
+  const importMany = useCallback((incoming: Song[]) => {
+    const list = read()
+    for (const s of incoming) {
+      const next = { ...s, custom: true }
+      const i = list.findIndex((x) => x.id === s.id)
+      if (i >= 0) list[i] = next
+      else list.push(next)
+    }
+    write(list)
+    return incoming.length
+  }, [])
+
+  return { songs, save, remove, importMany }
+}
+
+export function exportSongs(songs: Song[]) {
+  const blob = new Blob([JSON.stringify({ app: 'saitenblatt', version: 1, songs }, null, 2)], {
+    type: 'application/json',
+  })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `saitenblatt-tabs-${new Date().toISOString().slice(0, 10)}.json`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export async function parseImportFile(file: File): Promise<Song[]> {
+  const data = JSON.parse(await file.text())
+  const list: unknown[] = Array.isArray(data) ? data : Array.isArray(data?.songs) ? data.songs : [data]
+  const songs = list.filter(isSong)
+  if (!songs.length) throw new Error('Keine gültigen Songs in der Datei gefunden.')
+  return songs
+}
+
+export function useLocalSetting<T>(key: string, initial: T) {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const raw = localStorage.getItem('saitenblatt.' + key)
+      return raw === null ? initial : (JSON.parse(raw) as T)
+    } catch {
+      return initial
+    }
+  })
+  useEffect(() => {
+    try {
+      localStorage.setItem('saitenblatt.' + key, JSON.stringify(value))
+    } catch {
+      /* ignorieren */
+    }
+  }, [key, value])
+  return [value, setValue] as const
+}
