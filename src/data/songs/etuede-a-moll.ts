@@ -8,6 +8,7 @@ const song: Song = {
   type: 'tab',
   key: "Am",
   timeSignature: '3/4',
+  tempo: 90,
   tuning: 'E A D G H E (Standard)',
   notes: "Eigene Übung mit Barré-Griffen in der 5., 3. und 1. Lage. Sechzehntel gleichmäßig, Bass jeweils zur Takthälfte wechseln. Ziel-Tempo: ♩ = 90.",
   source: `

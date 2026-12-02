@@ -8,6 +8,7 @@ const song: Song = {
   type: 'chords',
   key: 'C',
   timeSignature: '3/4',
+  tempo: 104,
   notes: 'Walzer: Bass – Akkord – Akkord. Einsteigerfreundlich mit C, C7, F und G7.',
   source: `{c: Strophe 1}
 [C]Kommt ein Vogel ge[G7]flogen,

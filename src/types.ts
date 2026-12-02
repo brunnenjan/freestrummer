@@ -13,6 +13,15 @@ export interface Song {
   capo?: number
   tuning?: string
   timeSignature?: string
+  /** Tempo in Schlägen pro Minute (Startwert fürs Metronom) */
+  tempo?: number
+  /**
+   * Versionen desselben Songs in verschiedenen Schwierigkeiten teilen sich eine group,
+   * z. B. 'amazing-grace'. Ohne Angabe ist die group gleich der id.
+   */
+  group?: string
+  /** Kurzer Name der Version, z. B. "Einfache Akkorde" oder "Fingerstyle-Solo" */
+  version?: string
   /** Kurze Hinweise zum Spielen (Anschlag, Picking, Tempo …) */
   notes?: string
   /** Akkordblatt im ChordPro-Stil ([Am]Text) oder ASCII-Tab */

@@ -8,6 +8,7 @@ const song: Song = {
   type: 'chords',
   key: 'D',
   timeSignature: '4/4',
+  tempo: 76,
   notes: 'Ruhiger Anschlag: ab – ab – auf – auf – ab. Griffe: D, G, A7.',
   source: `{soc}
 [D]Swing low, sweet [G]chari[D]ot,

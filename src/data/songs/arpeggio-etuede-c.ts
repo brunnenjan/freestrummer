@@ -8,6 +8,7 @@ const song: Song = {
   type: 'tab',
   key: "C",
   timeSignature: '4/4',
+  tempo: 80,
   tuning: 'E A D G H E (Standard)',
   notes: "Eigene Übung für die rechte Hand: p spielt den Bass, i/m/a die G-, H- und e-Saite. Langsam beginnen, Akkorde ganz greifen und klingen lassen.",
   source: `

@@ -8,6 +8,7 @@ const song: Song = {
   type: 'chords',
   key: 'Am',
   timeSignature: '3/4',
+  tempo: 66,
   notes: 'Eigene Reharmonisierung mit chromatischer Linie (Am – Am(maj7) – Am7 – Am6) und einer Moll-II-V-I-Kadenz (Bm7b5 – E7b9 – Am). Fingerpicking oder sehr leichter Anschlag.',
   source: `{c: Strophe 1}
 I [Am]am a poor [Am(maj7)]wayfaring [Am7]stranger, [Am6]

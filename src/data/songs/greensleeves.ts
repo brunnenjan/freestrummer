@@ -8,6 +8,9 @@ const song: Song = {
   type: 'tab',
   key: "Am",
   timeSignature: '3/4',
+  tempo: 84,
+  group: 'greensleeves',
+  version: 'Solo mit Bass',
   tuning: 'E A D G H E (Standard)',
   notes: "Eigenes Arrangement: Melodie mit Bass auf Zählzeit 1. Bass mit dem Daumen (p), Melodie mit i und m im Wechsel. Ruhig und fließend spielen.",
   source: `

@@ -2,12 +2,15 @@ import type { Song } from '../../types'
 
 const song: Song = {
   id: "romanze",
-  title: "Romanze (Spanische Romanze) – A-Teil",
+  title: "Romanze (Spanische Romanze)",
   artist: "Anonym (19. Jh.)",
   difficulty: 'intermediate',
   type: 'tab',
   key: "Em",
   timeSignature: '3/4',
+  tempo: 76,
+  group: 'romanze',
+  version: 'Arpeggio-Satz (A-Teil)',
   tuning: 'E A D G H E (Standard)',
   notes: "Eigenes, vereinfachtes Arrangement des A-Teils. Triolen-Arpeggio: Melodie mit a (Ringfinger), dann m und i auf H- und G-Saite. Die Melodie soll deutlich lauter klingen als die Begleitung.",
   source: `

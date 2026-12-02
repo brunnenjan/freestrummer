@@ -8,6 +8,7 @@ const song: Song = {
   type: 'chords',
   key: 'Am',
   timeSignature: '3/4',
+  tempo: 88,
   notes: 'Dorische Ballade: Das D-Dur in a-Moll gibt den typischen Klang. Arpeggio Bass – G – H – e – H – G, eher langsam.',
   source: `{c: Strophe 1}
 [Am]Are you going to [G]Scarborough [Am]Fair?

@@ -8,6 +8,7 @@ const song: Song = {
   type: 'tab',
   key: "E (phrygisch)",
   timeSignature: '3/4',
+  tempo: 132,
   tuning: 'E A D G H E (Standard)',
   notes: "Eigene Komposition über die typische Kadenz Am – G – F – E. Teil A: Daumenmelodie, dazwischen i und m auf der leeren e-Saite. Teil B: Rasgueado (Fächerschlag) und Picado-Läufe mit Wechselschlag i–m. Zweimal spielen, beim zweiten Mal schneller.",
   source: `

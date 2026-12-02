@@ -5,11 +5,13 @@ import { DIFFICULTIES, DIFFICULTY_LABEL, TYPE_LABEL } from '../types'
 import { DifficultyBadge } from '../components/DifficultyBadge'
 import { useAllSongs } from '../lib/songs'
 import { exportSongs, parseImportFile, useLocalSetting } from '../lib/storage'
+import { useLists } from '../lib/lists'
 
 type SortMode = 'difficulty' | 'title'
 
 export function Library() {
   const { all, custom } = useAllSongs()
+  const lists = useLists()
   const [query, setQuery] = useState('')
   const [levels, setLevels] = useLocalSetting<Difficulty[]>('filter.levels', [])
   const [type, setType] = useLocalSetting<SongType | 'all'>('filter.type', 'all')
@@ -43,9 +45,10 @@ export function Library() {
   const onImport = async (file: File | undefined) => {
     if (!file) return
     try {
-      const songs = await parseImportFile(file)
-      const n = custom.importMany(songs)
-      setMessage(`${n} ${n === 1 ? 'Song' : 'Songs'} importiert.`)
+      const { songs, lists: ls } = await parseImportFile(file)
+      const n = songs.length ? custom.importMany(songs) : 0
+      if (ls.length) lists.importMany(ls)
+      setMessage(`${n} ${n === 1 ? 'Song' : 'Songs'} und ${ls.length} ${ls.length === 1 ? 'Liste' : 'Listen'} importiert.`)
     } catch (e) {
       setMessage(e instanceof Error ? e.message : 'Import fehlgeschlagen.')
     }
@@ -124,7 +127,10 @@ export function Library() {
                 <Link to={`/song/${s.id}`} className="song-row">
                   <span className="song-main">
                     <span className="song-title">{s.title}</span>
-                    <span className="song-artist">{s.artist}</span>
+                    <span className="song-artist">
+                      {s.artist}
+                      {s.version && <> · <em>{s.version}</em></>}
+                    </span>
                   </span>
                   <span className="song-meta">
                     {s.custom && <span className="tag tag-own">Eigener</span>}
@@ -151,7 +157,7 @@ export function Library() {
         </div>
         <div className="own-actions">
           <Link to="/neu" className="btn primary">+ Eigenen Tab anlegen</Link>
-          <button className="btn" onClick={() => exportSongs(custom.songs)} disabled={!custom.songs.length}>
+          <button className="btn" onClick={() => exportSongs(custom.songs, lists.lists)}>
             Exportieren (JSON)
           </button>
           <button className="btn" onClick={() => fileRef.current?.click()}>Importieren</button>
@@ -163,6 +169,19 @@ export function Library() {
             onChange={(e) => onImport(e.target.files?.[0])}
           />
         </div>
+      </section>
+      <section className="sources">
+        <h2>Freie Quellen für weitere Stücke</h2>
+        <p className="muted">
+          Hier gibt es legal frei verfügbare Noten und Tabs gemeinfreier Musik. Was du dort findest, kannst du für dich
+          über „Eigenen Tab anlegen“ übernehmen.
+        </p>
+        <ul>
+          <li><a href="https://imslp.org/wiki/Category:For_guitar" target="_blank" rel="noreferrer">IMSLP</a> – gemeinfreie Noten, große Gitarren-Sammlung (Sor, Giuliani, Carcassi, Tárrega …)</li>
+          <li><a href="https://www.mutopiaproject.org/cgibin/make-table.cgi?Instrument=Guitar" target="_blank" rel="noreferrer">Mutopia Project</a> – freie, neu gesetzte Noten für Gitarre</li>
+          <li><a href="https://www.classtab.org/" target="_blank" rel="noreferrer">ClassTab</a> – kostenlose Tabs klassischer Gitarrenstücke</li>
+          <li><a href="https://www.traditionalmusic.co.uk/" target="_blank" rel="noreferrer">Traditional Music Library</a> – Texte und Akkorde von Volksliedern</li>
+        </ul>
       </section>
     </main>
   )

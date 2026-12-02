@@ -8,6 +8,9 @@ const song: Song = {
   type: 'chords',
   key: 'G',
   timeSignature: '3/4',
+  tempo: 80,
+  group: 'amazing-grace',
+  version: 'Akkorde & Gesang',
   notes: 'Walzer-Anschlag: Bass – Akkord – Akkord (Zählzeit 1 – 2 – 3). Nur vier Griffe: G, G7, C, D (+ Em).',
   source: `{c: Strophe 1}
 A[G]mazing [G7]grace, how [C]sweet the [G]sound

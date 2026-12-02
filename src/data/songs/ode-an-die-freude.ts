@@ -8,6 +8,9 @@ const song: Song = {
   type: 'tab',
   key: "C",
   timeSignature: '4/4',
+  tempo: 92,
+  group: 'ode-an-die-freude',
+  version: 'Melodie',
   tuning: 'E A D G H E (Standard)',
   notes: "Reine Melodie in der ersten Lage – ideal für die ersten Töne. Jede Spalte ist eine Viertelnote; eng stehende Zahlen in Teil B sind Achtel. Die Akkorde darüber kann eine zweite Gitarre begleiten.",
   source: `

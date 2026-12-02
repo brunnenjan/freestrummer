@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Song } from '../types'
 import { DIFFICULTIES } from '../types'
+import { isList, type SongList } from './lists'
 
 const KEY = 'saitenblatt.customSongs.v1'
 
@@ -88,8 +89,8 @@ export function useCustomSongs() {
   return { songs, save, remove, importMany }
 }
 
-export function exportSongs(songs: Song[]) {
-  const blob = new Blob([JSON.stringify({ app: 'saitenblatt', version: 1, songs }, null, 2)], {
+export function exportSongs(songs: Song[], lists: SongList[] = []) {
+  const blob = new Blob([JSON.stringify({ app: 'saitenblatt', version: 2, songs, lists }, null, 2)], {
     type: 'application/json',
   })
   const url = URL.createObjectURL(blob)
@@ -100,12 +101,13 @@ export function exportSongs(songs: Song[]) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-export async function parseImportFile(file: File): Promise<Song[]> {
+export async function parseImportFile(file: File): Promise<{ songs: Song[]; lists: SongList[] }> {
   const data = JSON.parse(await file.text())
   const list: unknown[] = Array.isArray(data) ? data : Array.isArray(data?.songs) ? data.songs : [data]
   const songs = list.filter(isSong)
-  if (!songs.length) throw new Error('Keine gültigen Songs in der Datei gefunden.')
-  return songs
+  const lists: SongList[] = Array.isArray(data?.lists) ? data.lists.filter(isList) : []
+  if (!songs.length && !lists.length) throw new Error('Keine gültigen Songs oder Listen in der Datei gefunden.')
+  return { songs, lists }
 }
 
 export function useLocalSetting<T>(key: string, initial: T) {

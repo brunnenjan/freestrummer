@@ -8,6 +8,7 @@ const song: Song = {
   type: 'chords',
   key: 'C',
   timeSignature: '2/4',
+  tempo: 120,
   notes: 'Fröhlicher Wechselschlag: Bass – Schlag – Bass – Schlag. Nur C, F und G7.',
   source: `{c: Strophe 1}
 I [C]come from Alabama with my [G7]banjo on my knee,

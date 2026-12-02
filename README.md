@@ -16,7 +16,11 @@ npm run build    # Produktions-Build nach dist/
 
 - **Bibliothek**: gruppiert nach Einsteiger / Fortgeschritten / Profi, Filter nach Schwierigkeit und Art (Akkorde / Fingerstyle), Volltextsuche, Sortierung nach Titel.
 - **Songansicht**: feste Werkzeugleiste mit Auto-Scroll (Leertaste = Play/Pause, `+`/`-` = Tempo, `Esc` = Stopp; hält am Ende an), Schriftgröße, Transponieren (bei Akkordblättern) und Griffbildern aller verwendeten Akkorde.
-- **Eigene Tabs**: Editor mit Live-Vorschau, Speicherung im Browser, Export/Import als JSON (in der Bibliothek unter „Meine Tabs“).
+- **Suche** (`/suche`): Liste aller Songs mit getrennten Feldern für Interpret und Song, Interpreten-Index, Filter nach Level und Art, sortierbare Spalten. Schnellsuche oben in der Kopfzeile.
+- **Versionen**: Ein Song kann in mehreren Schwierigkeitsstufen vorliegen (z. B. Amazing Grace als Einsteiger-Akkorde, Fingerstyle-Solo und Jazz-Version). Auf der Songseite lässt sich zwischen den Versionen umschalten.
+- **Metronom** in der Songansicht: Start/Stopp (Taste `M`), BPM-Regler, Tap-Tempo, Schläge pro Takt mit betonter Eins, Lautstärke. Startet mit dem Tempo des Songs.
+- **Listen** (`/listen`): Favoriten (♥) und eigene Setlists anlegen, Songs hinzufügen, sortieren, entfernen. „Liste spielen“ blättert mit Vor/Zurück durch die Songs.
+- **Eigene Tabs**: Editor mit Live-Vorschau, Speicherung im Browser, Export/Import als JSON inklusive Listen (in der Bibliothek unter „Meine Tabs“).
 - Hell-/Dunkel-Modus (automatisch oder manuell), für Handy optimiert.
 
 ## Neue Songs zur Bibliothek hinzufügen
@@ -36,7 +40,10 @@ Jeder Song ist eine eigene Datei in `src/data/songs/`. Alle Dateien dort werden 
      type: 'chords',                 // 'chords' (Akkordblatt) | 'tab' (Fingerstyle)
      key: 'G',
      timeSignature: '3/4',
+     tempo: 90,                      // BPM, Startwert fürs Metronom
      capo: 0,                        // optional
+     group: 'mein-song',             // optional: gleiche group = Versionen desselben Songs
+     version: 'Einfache Akkorde',    // optional: Name dieser Version
      notes: 'Anschlag: Bass – Akkord – Akkord',
      source: `{c: Strophe 1}
    [G]Hier steht der [C]Text mit [D]Akkorden.`,
@@ -46,6 +53,10 @@ Jeder Song ist eine eigene Datei in `src/data/songs/`. Alle Dateien dort werden 
    ```
 
 2. `npm run dev` – der Song erscheint sofort in der Bibliothek.
+
+### Mehrere Schwierigkeitsstufen eines Songs
+
+Lege pro Version eine eigene Datei an (eigene `id`, eigene `difficulty`) und gib allen dieselbe `group` sowie einen kurzen `version`-Namen. In der Suche erscheinen sie als ein Eintrag mit mehreren Level-Buttons.
 
 ### Format für Akkordblätter (`type: 'chords'`)
 
@@ -68,4 +79,4 @@ Griffe stehen in `src/lib/chords.ts`: offene Griffe in `OPEN`, verschiebbare Bar
 
 ## Rechtliches zu Inhalten
 
-Bitte nur Songs aufnehmen, deren Melodie **und** Text gemeinfrei sind (in der Regel: Urheber:in seit mehr als 70 Jahren verstorben oder traditionell), und eigene Arrangements schreiben – keine Transkriptionen von Tab-Seiten oder aus Notenausgaben kopieren. Urheberrechtlich geschützte Songs brauchen eine Lizenz.
+Bitte nur Songs aufnehmen, deren Melodie **und** Text gemeinfrei sind (in der Regel: Urheber:in seit mehr als 70 Jahren verstorben oder traditionell), und eigene Arrangements schreiben – keine Transkriptionen von Tab-Seiten oder aus Notenausgaben kopieren. Urheberrechtlich geschützte Songs brauchen eine Lizenz. Das gilt auch für „kostenlose“ Tabs auf Tab-Seiten: Das sind meist Abschriften geschützter Songs. Legale Quellen für gemeinfreie Stücke (IMSLP, Mutopia, ClassTab) sind in der Bibliothek verlinkt.

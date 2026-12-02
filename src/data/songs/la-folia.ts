@@ -8,6 +8,7 @@ const song: Song = {
   type: 'tab',
   key: "Dm",
   timeSignature: '3/4',
+  tempo: 72,
   tuning: 'E A D G H E (Standard)',
   notes: "Eigenes Arrangement über das berühmte Folía-Bassmodell. Thema im Sarabanden-Rhythmus, dann Variationen in Achteln und Triolen. Den Übergang zwischen den Variationen ohne Pause spielen.",
   source: `

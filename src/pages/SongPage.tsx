@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useAllSongs } from '../lib/songs'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { useAllSongs, versionsOf } from '../lib/songs'
+import { useLists } from '../lib/lists'
+import { Metronome } from '../components/Metronome'
+import { ListMenu } from '../components/ListMenu'
 import { useAutoScroll } from '../lib/useAutoScroll'
 import { useLocalSetting } from '../lib/storage'
 import { chordsInSheet, chordsInTab } from '../lib/parse'
@@ -8,13 +11,20 @@ import { transposeKey } from '../lib/chords'
 import { SongContent } from '../components/SongContent'
 import { ChordDiagram } from '../components/ChordDiagram'
 import { DifficultyBadge } from '../components/DifficultyBadge'
-import { TYPE_LABEL } from '../types'
+import { DIFFICULTY_LABEL, TYPE_LABEL } from '../types'
 
 export function SongPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { all, custom } = useAllSongs()
   const song = all.find((s) => s.id === id)
+  const [params] = useSearchParams()
+  const listId = params.get('liste')
+  const { lists } = useLists()
+  const activeList = listId ? lists.find((l) => l.id === listId) : undefined
+  const listIds = activeList ? activeList.songIds.filter((sid) => all.some((s) => s.id === sid)) : []
+  const listPos = song ? listIds.indexOf(song.id) : -1
+  const listQuery = activeList ? `?liste=${activeList.id}` : ''
 
   const [speed, setSpeed] = useLocalSetting('scrollSpeed', 3)
   const [fontSize, setFontSize] = useLocalSetting('fontSize', 17)
@@ -78,6 +88,7 @@ export function SongPage() {
   }
 
   const semis = ((transpose % 12) + 12) % 12
+  const versions = versionsOf(all, song)
 
   return (
     <main className="page song-page" style={{ ['--song-font' as string]: `${fontSize}px` }}>
@@ -104,6 +115,7 @@ export function SongPage() {
             <span className="speed-val">{speed}</span>
           </label>
         </div>
+        <Metronome defaultBpm={song.tempo} timeSignature={song.timeSignature} />
         <div className="tb-group">
           <span className="tb-label">Schrift</span>
           <button className="btn icon" onClick={() => setFontSize((f) => Math.max(12, f - 1))} aria-label="Schrift kleiner">A−</button>
@@ -128,6 +140,7 @@ export function SongPage() {
             Griffe
           </button>
         )}
+        <ListMenu songId={song.id} />
         {song.custom && (
           <div className="tb-group tb-end">
             <Link to={`/bearbeiten/${song.id}`} className="btn">Bearbeiten</Link>
@@ -135,6 +148,20 @@ export function SongPage() {
           </div>
         )}
       </div>
+
+      {activeList && listPos >= 0 && (
+        <nav className="list-nav" aria-label="Liste">
+          {listPos > 0 ? (
+            <Link className="btn" to={`/song/${listIds[listPos - 1]}${listQuery}`}>← Vorheriger</Link>
+          ) : <span />}
+          <Link to={`/listen/${activeList.id}`} className="list-nav-name">
+            {activeList.name} · {listPos + 1}/{listIds.length}
+          </Link>
+          {listPos < listIds.length - 1 ? (
+            <Link className="btn" to={`/song/${listIds[listPos + 1]}${listQuery}`}>Nächster →</Link>
+          ) : <span />}
+        </nav>
+      )}
 
       <header className="song-header">
         <h1>{song.title}</h1>
@@ -148,9 +175,27 @@ export function SongPage() {
             </span>
           )}
           {song.timeSignature && <span className="fact">Takt <b>{song.timeSignature}</b></span>}
+          {song.tempo && <span className="fact">Tempo <b>{song.tempo} BPM</b></span>}
           {song.capo ? <span className="fact">Kapodaster <b>{song.capo}. Bund</b></span> : null}
           {song.tuning && <span className="fact">Stimmung <b>{song.tuning}</b></span>}
         </div>
+        {versions.length > 1 && (
+          <div className="versions" aria-label="Versionen">
+            <span className="tb-label">{versions.length} Versionen:</span>
+            {versions.map((v) => (
+              <Link
+                key={v.id}
+                to={`/song/${v.id}${listQuery}`}
+                className={'version-pill' + (v.id === song.id ? ' current' : '')}
+                aria-current={v.id === song.id ? 'page' : undefined}
+              >
+                <DifficultyBadge level={v.difficulty} compact />
+                <span>{DIFFICULTY_LABEL[v.difficulty]}</span>
+                <span className="muted">· {v.version ?? TYPE_LABEL[v.type]}</span>
+              </Link>
+            ))}
+          </div>
+        )}
         {song.notes && <p className="song-notes">{song.notes}</p>}
       </header>
 
@@ -167,7 +212,16 @@ export function SongPage() {
       </article>
 
       <footer className="song-end">
-        <p>Ende · <Link to="/">Weitere Songs</Link></p>
+        {activeList && listPos >= 0 && listPos < listIds.length - 1 ? (
+          <p>
+            Ende · Weiter in „{activeList.name}“:{' '}
+            <Link to={`/song/${listIds[listPos + 1]}${listQuery}`}>
+              {all.find((s) => s.id === listIds[listPos + 1])?.title} →
+            </Link>
+          </p>
+        ) : (
+          <p>Ende · <Link to="/">Weitere Songs</Link></p>
+        )}
       </footer>
     </main>
   )

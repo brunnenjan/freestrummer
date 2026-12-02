@@ -8,6 +8,9 @@ const song: Song = {
   type: 'chords',
   key: 'Am',
   timeSignature: '6/8',
+  tempo: 112,
+  group: 'house-of-the-rising-sun',
+  version: 'Akkorde & Arpeggio',
   notes: 'Arpeggio im 6/8-Takt: Bass – G – H – e – H – G pro Akkord. Die Herausforderung ist der schnelle Wechsel zum F-Barré.',
   source: `# Picking pro Akkord: Bass – G – H – e – H – G
 
