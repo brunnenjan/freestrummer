@@ -84,50 +84,6 @@ export function Library() {
         </p>
       </section>
 
-      <div className="home-cards">
-        {recent.length > 0 && (
-          <section className="home-card">
-            <h2>Weiterspielen</h2>
-            <ul className="mini-list">
-              {recent.map((s) => (
-                <li key={s.id}>
-                  <Link to={`/song/${s.id}`}>
-                    <span>{s.title}</span>
-                    <DifficultyBadge level={s.difficulty} compact />
-                  </Link>
-                  {stats.status[s.id] && <span className={'status-dot ' + stats.status[s.id]} title={stats.status[s.id] === 'mastered' ? 'Kann ich' : 'Übe ich'} />}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <section className="home-card accent">
-          <h2>Für dich</h2>
-          {topPicks.length ? (
-            <ul className="mini-list">
-              {topPicks.map((r) => (
-                <li key={r.song.id}>
-                  <Link to={`/song/${r.song.id}`}>
-                    <span>{r.song.title}</span>
-                    <small className="muted">{r.reasons[0]}</small>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">Sag uns dein Level und deine Akkorde – wir schlagen dir passende Stücke vor.</p>
-          )}
-          <Link to="/fuer-dich" className="btn primary">{profile.onboarded ? 'Alle Empfehlungen' : 'Empfehlungen einrichten'}</Link>
-        </section>
-        <section className="home-card tools">
-          <h2>Werkzeuge</h2>
-          <Link to="/akkorde" className="tool-link">🎼 Akkord-Lexikon</Link>
-          <Link to="/stimmen" className="tool-link">🎚 Stimmgerät</Link>
-          <Link to="/suche" className="tool-link">🔎 Suche nach Interpret, Song & Akkord</Link>
-          <Link to="/listen" className="tool-link">♥ Meine Listen</Link>
-        </section>
-      </div>
-
       <div className="filters" role="search">
         <input
           type="search"
@@ -207,6 +163,50 @@ export function Library() {
           </ul>
         </section>
       ))}
+
+      <div className="home-cards home-bottom">
+        {recent.length > 0 && (
+          <section className="home-card">
+            <h2>Weiterspielen</h2>
+            <ul className="mini-list">
+              {recent.map((s) => (
+                <li key={s.id}>
+                  <Link to={`/song/${s.id}`}>
+                    <span>{s.title}</span>
+                    <DifficultyBadge level={s.difficulty} compact />
+                  </Link>
+                  {stats.status[s.id] && <span className={'status-dot ' + stats.status[s.id]} title={stats.status[s.id] === 'mastered' ? 'Kann ich' : 'Übe ich'} />}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <section className="home-card accent">
+          <h2>Für dich</h2>
+          {topPicks.length ? (
+            <ul className="mini-list">
+              {topPicks.map((r) => (
+                <li key={r.song.id}>
+                  <Link to={`/song/${r.song.id}`}>
+                    <span>{r.song.title}</span>
+                    <small className="muted">{r.reasons[0]}</small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">Sag uns dein Level und deine Akkorde – wir schlagen dir passende Stücke vor.</p>
+          )}
+          <Link to="/fuer-dich" className="btn primary">{profile.onboarded ? 'Alle Empfehlungen' : 'Empfehlungen einrichten'}</Link>
+        </section>
+        <section className="home-card tools">
+          <h2>Werkzeuge</h2>
+          <Link to="/akkorde" className="tool-link">🎼 Akkord-Lexikon</Link>
+          <Link to="/stimmen" className="tool-link">🎚 Stimmgerät</Link>
+          <Link to="/suche" className="tool-link">🔎 Suche nach Interpret, Song & Akkord</Link>
+          <Link to="/listen" className="tool-link">♥ Meine Listen</Link>
+        </section>
+      </div>
 
       <section className="own-box">
         <div>
