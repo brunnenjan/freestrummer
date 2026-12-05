@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { artistName, artistPath, groupOf, groupSongs, songsByArtist, useAllSongs, versionsOf } from '../lib/songs'
 import { SongGroupRow } from '../components/SongGroupRow'
 import { PasteImport } from '../components/PasteImport'
+import { SourceBadge } from '../components/Legal'
 import { useLists } from '../lib/lists'
 import { useAutoScroll } from '../lib/useAutoScroll'
 import { useLocalSetting } from '../lib/storage'
@@ -366,6 +367,7 @@ export function SongPage() {
         <div className="song-facts">
           <DifficultyBadge level={song.difficulty} />
           {song.type === 'tab' && <span className="tag tag-tab">{TYPE_LABEL.tab}</span>}
+          <SourceBadge song={song} />
           {song.key && (
             <span className="fact">
               Tonart <b>{soundingKey}</b>

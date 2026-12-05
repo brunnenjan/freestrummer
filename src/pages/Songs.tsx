@@ -11,6 +11,7 @@ import { useProfile, useStats } from '../lib/profile'
 import { useLists } from '../lib/lists'
 import { fitSong, voiceRange } from '../lib/voice'
 import { exportSongs, parseImportFile } from '../lib/storage'
+import { PrivateNotice } from '../components/Legal'
 
 type SortKey = 'level' | 'title' | 'artist'
 const PAGE = 30
@@ -330,7 +331,7 @@ function HomeExtras({ custom }: { custom: ReturnType<typeof useAllSongs>['custom
           <h2>Meine Tabs</h2>
           <p>
             {custom.songs.length
-              ? `${custom.songs.length} eigene ${custom.songs.length === 1 ? 'Song' : 'Songs'} in diesem Browser.`
+              ? `${custom.songs.length} ${custom.songs.length === 1 ? 'eigener Song' : 'eigene Songs'} in diesem Browser.`
               : 'Akkordblatt kopieren, einfügen, fertig – deine Songs mit Text bleiben nur in deinem Browser.'}
           </p>
           {message && <p className="notice" role="status">{message}</p>}
@@ -342,6 +343,8 @@ function HomeExtras({ custom }: { custom: ReturnType<typeof useAllSongs>['custom
           <button className="btn" onClick={() => fileRef.current?.click()}>Importieren</button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
         </div>
+        <p className="muted export-hint">„Sichern“ ist für deine eigene Sicherung oder deine anderen Geräte gedacht, nicht zum Weitergeben geschützter Songs.</p>
+        <PrivateNotice compact />
       </section>
 
       <details className="sources">

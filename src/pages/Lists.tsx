@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { FAVORITES_ID, useLists } from '../lib/lists'
 import { matches, useAllSongs } from '../lib/songs'
+import { SourceBadge } from '../components/Legal'
 import { DifficultyBadge } from '../components/DifficultyBadge'
 import { TYPE_LABEL } from '../types'
 
@@ -139,6 +140,7 @@ export function ListDetail() {
                   <span className="song-artist">{s.artist}{s.version && <> · <em>{s.version}</em></>}</span>
                 </span>
                 <span className="song-meta">
+                  {s.custom && <SourceBadge song={s} />}
                   <span className={'tag tag-' + s.type}>{TYPE_LABEL[s.type]}</span>
                   <DifficultyBadge level={s.difficulty} compact />
                 </span>

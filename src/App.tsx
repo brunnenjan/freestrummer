@@ -7,6 +7,7 @@ import { ForYou } from './pages/ForYou'
 import { Sing } from './pages/Sing'
 import { Tips } from './pages/Tips'
 import { Import } from './pages/Import'
+import { About } from './pages/About'
 import { ChordLibrary } from './pages/ChordLibrary'
 import { Tuner } from './pages/Tuner'
 import { SongPage } from './pages/SongPage'
@@ -44,6 +45,7 @@ const MORE = [
   { to: '/akkorde', label: '🎼 Akkord-Lexikon' },
   { to: '/stimmen', label: '🎚 Stimmgerät' },
   { to: '/einfuegen', label: '📋 Song einfügen' },
+  { to: '/ueber', label: 'ⓘ Rechtliches & Über' },
 ]
 
 /** „Mehr“: selten genutzte Bereiche und Farbschema – oben als Dropdown, auf dem Handy als Blatt von unten */
@@ -116,6 +118,7 @@ export default function App() {
         <Route path="/singen" element={<Sing />} />
         <Route path="/tipps" element={<Tips />} />
         <Route path="/einfuegen" element={<Import />} />
+        <Route path="/ueber" element={<About />} />
         <Route path="/akkorde" element={<ChordLibrary />} />
         <Route path="/stimmen" element={<Tuner />} />
         <Route path="/listen" element={<Lists />} />
@@ -125,7 +128,8 @@ export default function App() {
         <Route path="*" element={<Songs />} />
       </Routes>
       <footer className="site-footer">
-        Saitenblatt · gemeinfreie Songs, eigene Arrangements und Akkord-Charts · eigene Tabs bleiben lokal in deinem Browser
+        Saitenblatt · gemeinfreie Songs in eigenen Arrangements und Akkord-Charts · eigene Songs bleiben lokal in deinem Browser ·{' '}
+        <Link to="/ueber">Rechtliches &amp; Über</Link>
       </footer>
     </HashRouter>
   )

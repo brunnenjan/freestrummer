@@ -930,3 +930,15 @@ a.chip { text-decoration: none; color: var(--text); }
 .import-files { margin: 24px 0 16px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
 .import-files h2 { margin: 0 0 4px; font-size: 1.1rem; }
 .import-files ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* Rechtliches */
+.private-notice { display: flex; gap: 8px; margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); color: var(--muted); font-size: 0.88rem; line-height: 1.45; }
+.private-notice.compact { font-size: 0.8rem; padding: 8px 10px; }
+.private-notice a { color: var(--accent); }
+.tag-private { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 600; }
+.tag-pd { background: color-mix(in srgb, var(--lvl-1) 14%, transparent); color: var(--lvl-1); }
+.export-hint { margin: 8px 0 0; font-size: 0.82rem; }
+.about-page .tip-card { margin: 14px 0; }
+.about-badges { line-height: 2.2; margin: 0; }
+.site-footer a { color: inherit; }
+.own-box .export-hint, .own-box .private-notice { flex-basis: 100%; }

@@ -3,6 +3,7 @@ import type { SongGroup } from '../lib/songs'
 import { artistName, artistPath } from '../lib/songs'
 import { DIFFICULTY_LABEL, TYPE_LABEL } from '../types'
 import { DifficultyBadge } from './DifficultyBadge'
+import { SourceBadge } from './Legal'
 
 /**
  * Eine Zeile pro Song: Titel öffnet die leichteste Version, Interpret führt zur Interpreten-Seite,
@@ -25,8 +26,7 @@ export function SongGroupRow({ group, hideArtist, status }: { group: SongGroup; 
             <Link to={artistPath(group.artist)} className="artist-link">{artistName(group.artist)}</Link>
           )}
           {first.genre?.[0] && <span>{first.genre[0]}</span>}
-          {open.chordsOnly && <span>Akkord-Chart</span>}
-          {open.custom && !open.group && <span className="tag tag-own">Eigener</span>}
+          {(open.custom || open.chordsOnly) && <SourceBadge song={open} />}
         </span>
       </div>
       <div className="group-versions">

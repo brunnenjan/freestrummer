@@ -6,6 +6,7 @@ import { useAllSongs } from '../lib/songs'
 import { slugify } from '../lib/storage'
 import { buildImportedSong, findLibraryMatch, freeId, parsePastedSheet } from '../lib/importSheet'
 import { SongContent } from './SongContent'
+import { PrivateNotice } from './Legal'
 
 /**
  * Akkordblatt einfügen → eigener Song (nur lokal gespeichert).
@@ -110,9 +111,7 @@ export function PasteImport({ base, onCancel, autoFocus }: { base?: Song; onCanc
         </div>
       )}
 
-      <p className="muted small-print">
-        Bleibt nur in diesem Browser – für dich zum Nachspielen. Sichern oder auf ein anderes Gerät bringen: „Sichern (JSON)“ auf der Startseite.
-      </p>
+      <PrivateNotice compact />
     </div>
   )
 }

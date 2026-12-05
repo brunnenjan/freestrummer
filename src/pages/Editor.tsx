@@ -5,6 +5,7 @@ import { DIFFICULTIES, DIFFICULTY_LABEL, TYPE_LABEL } from '../types'
 import { groupOf, useAllSongs } from '../lib/songs'
 import { slugify } from '../lib/storage'
 import { SongContent } from '../components/SongContent'
+import { PrivateNotice } from '../components/Legal'
 import { ChordDiagram } from '../components/ChordDiagram'
 import { chordsInSheet, chordsInTab, isTabLine, isChordLine } from '../lib/parse'
 
@@ -115,7 +116,7 @@ export function Editor() {
             automatisch erkannt. Deine Version bleibt nur in diesem Browser und erscheint auf der Songseite als weitere Version.
           </p>
         )}
-        <p className="muted">Wird nur in diesem Browser gespeichert. Über „Exportieren“ in der Übersicht kannst du eine Sicherung als JSON herunterladen.</p>
+        <PrivateNotice />
       </div>
 
       <div className="editor-grid">
