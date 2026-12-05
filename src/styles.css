@@ -102,10 +102,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-weight: 700;
   letter-spacing: 0.01em;
 }
-.logo-mark { width: 30px; height: 30px; }
-.logo-bg { fill: var(--accent); }
-.logo-strings line { stroke: var(--bg); stroke-width: 1.6; }
-.logo-dot { fill: var(--chord); }
+.brand svg { display: block; height: 30px; width: auto; }
+.logo-icon { display: none; }
 .site-header nav { display: flex; align-items: center; gap: 4px; }
 .site-header nav a {
   text-decoration: none;
@@ -398,7 +396,7 @@ textarea.source { font-family: var(--mono); font-size: 0.85rem; line-height: 1.4
   .site-header nav a, .theme-toggle { padding: 6px 8px; font-size: 0.88rem; }
 }
 @media (max-width: 420px) {
-  .brand span { font-size: 1.15rem; }
+  .brand svg { height: 26px; }
   .chord-diagram { width: 64px; }
 }
 
@@ -565,7 +563,8 @@ textarea.source { font-family: var(--mono); font-size: 0.85rem; line-height: 1.4
 }
 .site-header nav a, .theme-toggle { white-space: nowrap; }
 @media (max-width: 560px) {
-  .brand span { display: none; }
+  .logo-full { display: none; }
+  .logo-icon { display: block; }
   .site-header { gap: 4px; }
   .site-header nav { gap: 0; }
 }
@@ -840,7 +839,8 @@ kbd { font-family: var(--mono); font-size: 0.8rem; padding: 1px 6px; border: 1px
   :root { --header-h: 52px; }
   .main-nav { display: none !important; }
   .site-header { padding-top: 0; padding-bottom: 0; }
-  .brand span { display: inline; font-size: 1.15rem; }
+  .logo-full { display: block; }
+  .logo-icon { display: none; }
   .tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
     display: grid; grid-template-columns: repeat(5, 1fr);

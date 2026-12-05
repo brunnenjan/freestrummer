@@ -91,7 +91,6 @@ export default function App() {
       <header className="site-header">
         <Link to="/" className="brand">
           <Logo />
-          <span>Freestrummer</span>
         </Link>
         <HeaderSearch />
         <nav className="main-nav" aria-label="Hauptmenü">

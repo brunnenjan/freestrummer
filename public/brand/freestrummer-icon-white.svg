@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 201 237" role="img" aria-label="Freestrummer"><title>Freestrummer</title>
+<g transform="translate(0.0 0.0) scale(1.0000)">
+<mask id="i-white" maskUnits="userSpaceOnUse" x="-10" y="-10" width="220" height="256"><rect x="-10" y="-10" width="220" height="256" fill="#fff"/><path d="M48 150 C88 132 126 100 152 58" stroke="#000" stroke-width="52" stroke-linecap="round" fill="none"/></mask>
+<path d="M100 234 C82 234 10 132 4 78 C-1 30 40 2 100 2 C160 2 201 30 196 78 C190 132 118 234 100 234 Z" fill="#ffffff" mask="url(#i-white)"/>
+<path d="M48 150 C88 132 126 100 152 58" stroke="#f86803" stroke-width="24" stroke-linecap="round" fill="none"/>
+</g>
+</svg>

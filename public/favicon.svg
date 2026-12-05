@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1f6f5c"/><g stroke="#f4efe4" stroke-width="1.6"><line x1="9" y1="7" x2="9" y2="25"/><line x1="14" y1="7" x2="14" y2="25"/><line x1="19" y1="7" x2="19" y2="25"/><line x1="24" y1="7" x2="24" y2="25"/></g><circle cx="14" cy="13" r="3" fill="#e8a33d"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 201 237" role="img" aria-label="Freestrummer"><style>@media (prefers-color-scheme: dark){.body{fill:#fff}}</style><title>Freestrummer</title>
+<g transform="translate(0.0 0.0) scale(1.0000)">
+<mask id="i" maskUnits="userSpaceOnUse" x="-10" y="-10" width="220" height="256"><rect x="-10" y="-10" width="220" height="256" fill="#fff"/><path d="M48 150 C88 132 126 100 152 58" stroke="#000" stroke-width="52" stroke-linecap="round" fill="none"/></mask>
+<path d="M100 234 C82 234 10 132 4 78 C-1 30 40 2 100 2 C160 2 201 30 196 78 C190 132 118 234 100 234 Z" class="body" fill="#3a3838" mask="url(#i)"/>
+<path d="M48 150 C88 132 126 100 152 58" stroke="#f86803" stroke-width="24" stroke-linecap="round" fill="none"/>
+</g>
+</svg>
