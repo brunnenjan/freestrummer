@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { artistName, artistPath, groupOf, groupSongs, songsByArtist, useAllSongs, versionsOf } from '../lib/songs'
 import { SongGroupRow } from '../components/SongGroupRow'
+import { PasteImport } from '../components/PasteImport'
 import { useLists } from '../lib/lists'
 import { useAutoScroll } from '../lib/useAutoScroll'
 import { useLocalSetting } from '../lib/storage'
@@ -47,6 +48,7 @@ export function SongPage() {
   const [capo, setCapo] = useState(baseCapo)
   const [viewMenu, setViewMenu] = useState(false)
   const [help, setHelp] = useState(false)
+  const [pasteOpen, setPasteOpen] = useState(false)
   const [chordPop, setChordPop] = useState<{ name: string; x: number; y: number } | null>(null)
   const { playing, setPlaying, toggle } = useAutoScroll(speed)
 
@@ -80,6 +82,7 @@ export function SongPage() {
     else setTranspose(0)
     setPlaying(false)
     setLoop(false)
+    setPasteOpen(false)
     window.scrollTo({ top: 0 })
     if (id && song) recordView(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -209,6 +212,7 @@ export function SongPage() {
   }
 
   const versions = versionsOf(all, song)
+  const ownVersion = song.custom ? undefined : versions.find((v) => v.custom)
   const moreByArtist = groupSongs(songsByArtist(all, artistName(song.artist)).filter((s) => groupOf(s) !== groupOf(song)))
   // Ähnlich: gleiches Haupt-Genre, anderer Interpret, Level möglichst nah
   const similar = groupSongs(
@@ -375,11 +379,28 @@ export function SongPage() {
           ))}
         </div>
 
-        {song.chordsOnly && (
-          <p className="chart-note">
-            Nur Akkorde, ohne Liedtext (urheberrechtlich geschützt).{' '}
-            <Link to={`/neu?von=${song.id}`}>✍️ Eigenen Text einfügen</Link> – z. B. aus deinem Songbuch; bleibt nur in deinem Browser.
+        {ownVersion ? (
+          <p className="own-version-note">
+            ✓ Du hast eine eigene Version mit Text: <Link to={`/song/${ownVersion.id}`}>„{ownVersion.version ?? ownVersion.title}“ öffnen →</Link>
           </p>
+        ) : (
+          !song.custom && song.type === 'chords' && (
+            <div className="chart-note">
+              {song.chordsOnly ? 'Nur Akkorde, ohne Liedtext. ' : ''}
+              <button className="btn small" onClick={() => setPasteOpen((v) => !v)} aria-expanded={pasteOpen}>
+                📋 {song.chordsOnly ? 'Akkordblatt mit Text einfügen' : 'Eigene Version einfügen'}
+              </button>
+            </div>
+          )
+        )}
+        {pasteOpen && !ownVersion && (
+          <section className="paste-panel" aria-label="Akkordblatt einfügen">
+            <p>
+              Kopiere das Akkordblatt mit Text (z. B. von einer Tab-Seite oder aus deinem Songbuch) und füge es hier ein. Abschnitte, Kapo und
+              Tonart werden erkannt; ab dann öffnet sich deine Version.
+            </p>
+            <PasteImport base={song} onCancel={() => setPasteOpen(false)} autoFocus />
+          </section>
         )}
 
         {voiceFit && (

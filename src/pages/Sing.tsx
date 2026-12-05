@@ -28,7 +28,11 @@ export function Sing() {
   const [level, setLevel] = useState<Difficulty | ''>('')
   const [custom, setCustom] = useState(!!(profile.voiceLow && profile.voiceHigh))
 
-  const singable = useMemo(() => all.filter((s) => s.type === 'chords' && songRange(s)), [all])
+  const singable = useMemo(() => {
+    // Hat man eine eigene Version (mit Text), ersetzt sie den Akkord-Chart
+    const own = new Set(all.filter((s) => s.custom && s.group).map((s) => s.group))
+    return all.filter((s) => s.type === 'chords' && songRange(s) && !(s.chordsOnly && own.has(s.group ?? s.id)))
+  }, [all])
 
   const rows = useMemo(() => {
     const out: { song: Song; fit: Fit | null }[] = singable

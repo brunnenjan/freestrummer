@@ -10,11 +10,13 @@ import { DifficultyBadge } from './DifficultyBadge'
  */
 export function SongGroupRow({ group, hideArtist, status }: { group: SongGroup; hideArtist?: boolean; status?: (id: string) => string | undefined }) {
   const first = group.versions[0]
+  // eigene Version (z. B. mit Text) zuerst öffnen
+  const open = group.versions.find((v) => v.custom) ?? first
   const st = group.versions.map((v) => status?.(v.id)).find(Boolean)
   return (
     <li className="group-row">
       <div className="group-main">
-        <Link to={`/song/${first.id}`} className="group-title-link">
+        <Link to={`/song/${open.id}`} className="group-title-link">
           {group.title}
           {st && <span className={'status-dot ' + st} title={st === 'mastered' ? 'Kann ich' : 'Übe ich'} />}
         </Link>
@@ -23,8 +25,8 @@ export function SongGroupRow({ group, hideArtist, status }: { group: SongGroup; 
             <Link to={artistPath(group.artist)} className="artist-link">{artistName(group.artist)}</Link>
           )}
           {first.genre?.[0] && <span>{first.genre[0]}</span>}
-          {first.chordsOnly && <span>Akkord-Chart</span>}
-          {first.custom && <span className="tag tag-own">Eigener</span>}
+          {open.chordsOnly && <span>Akkord-Chart</span>}
+          {open.custom && !open.group && <span className="tag tag-own">Eigener</span>}
         </span>
       </div>
       <div className="group-versions">

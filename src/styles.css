@@ -912,3 +912,21 @@ a.chip { text-decoration: none; color: var(--text); }
   .level-chips .chip { flex-shrink: 0; }
   .more-filters { flex-shrink: 0; padding: 6px 8px; }
 }
+
+/* Schnell-Import */
+.chart-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.own-version-note { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 0.9rem; }
+.paste-panel { margin: 12px 0 4px; padding: 14px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--surface); }
+.paste-panel > p { margin: 0 0 10px; font-size: 0.9rem; color: var(--muted); }
+.paste-import { display: grid; gap: 10px; }
+.paste-import textarea { width: 100%; font-family: var(--mono); font-size: 0.85rem; }
+.import-found { display: grid; gap: 10px; }
+.import-found p { margin: 0; }
+.warn-text { color: var(--lvl-2); font-size: 0.9rem; }
+.check { display: flex; align-items: flex-start; gap: 8px; font-size: 0.9rem; }
+.check input { margin-top: 3px; }
+.import-preview summary { cursor: pointer; color: var(--muted); }
+.import-preview .preview-card { margin-top: 8px; max-height: 420px; overflow: auto; }
+.import-files { margin: 24px 0 16px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.import-files h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.import-files ul { margin: 6px 0 0; padding-left: 18px; }

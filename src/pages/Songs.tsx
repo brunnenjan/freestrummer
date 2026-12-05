@@ -331,12 +331,13 @@ function HomeExtras({ custom }: { custom: ReturnType<typeof useAllSongs>['custom
           <p>
             {custom.songs.length
               ? `${custom.songs.length} eigene ${custom.songs.length === 1 ? 'Song' : 'Songs'} in diesem Browser.`
-              : 'Schreib oder füge ein Akkordblatt oder einen Tab ein – er bleibt nur in deinem Browser.'}
+              : 'Akkordblatt kopieren, einfügen, fertig – deine Songs mit Text bleiben nur in deinem Browser.'}
           </p>
           {message && <p className="notice" role="status">{message}</p>}
         </div>
         <div className="own-actions">
-          <Link to="/neu" className="btn primary">+ Eigenen Tab anlegen</Link>
+          <Link to="/einfuegen" className="btn primary">📋 Song einfügen</Link>
+          <Link to="/neu" className="btn">Von Hand anlegen</Link>
           <button className="btn" onClick={() => exportSongs(custom.songs, lists.lists)}>Sichern (JSON)</button>
           <button className="btn" onClick={() => fileRef.current?.click()}>Importieren</button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />

@@ -30,7 +30,7 @@ npm run build    # Produktions-Build nach dist/
 - **Stimmgerät** (`/stimmen`): per Mikrofon mit Cent-Anzeige, Referenztöne, alternative Stimmungen (Drop D, DADGAD, Open G, Halbton tiefer), Kammerton einstellbar.
 - **Tonart wählen**: In der Songansicht direkt die Zieltonart aus einer Liste wählen (−6 … +6 Halbtöne) oder mit −/+ bzw. `[`/`]` schrittweise transponieren.
 - **Akkorde antippen**: Jeder Akkord im Text öffnet ein kleines Griffbild und erklingt.
-- **Eigener Text zu Akkord-Charts**: „✍️ Eigenen Text einfügen“ kopiert den Chart in den Editor (`/neu?von=<id>`). Dort fügt man den Text aus dem eigenen Songbuch ein; die Version bleibt lokal und erscheint als weitere Version des Songs.
+- **Schnell-Import** (`/einfuegen` und auf jeder Chart-Songseite „📋 Akkordblatt mit Text einfügen“): Akkordblatt kopieren und einfügen – Titel, Interpret, Kapo, Tonart, Stimmung und Abschnitte (`[Verse 1]` → „Strophe 1“) werden erkannt, Seiten-Kram wird entfernt. Gibt es den Song als Chart, wird die eigene Version damit verbunden (Genre, Album, Stimmumfang werden übernommen und auf Tonart/Kapo umgerechnet) und öffnet sich künftig zuerst. ChordPro- und Textdateien lassen sich auch mehrfach auf einmal importieren. Alles bleibt lokal im Browser.
 - **Tipps für Einsteiger** (`/tipps`): Griffbilder lesen, erste Akkorde, Wechsel- und Rhythmus-Training, Singen & Spielen. Auf jeder Songseite zusätzlich „Tipps für diesen Song“ (neue und schwere Griffe, Vereinfachen/Kapo, Wechsel-Übung, Start-Tempo).
 - **Editor**: erkennt eingefügte Tabs und das übliche Format „Akkordzeile über Textzeile“ automatisch.
 - Hell-/Dunkel-Modus, für Handy optimiert, offline nutzbar (Service Worker im Produktions-Build).

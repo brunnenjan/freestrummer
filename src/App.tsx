@@ -6,6 +6,7 @@ import { ListDetail, Lists } from './pages/Lists'
 import { ForYou } from './pages/ForYou'
 import { Sing } from './pages/Sing'
 import { Tips } from './pages/Tips'
+import { Import } from './pages/Import'
 import { ChordLibrary } from './pages/ChordLibrary'
 import { Tuner } from './pages/Tuner'
 import { SongPage } from './pages/SongPage'
@@ -42,7 +43,7 @@ const MORE = [
   { to: '/tipps', label: '🌱 Tipps für Einsteiger' },
   { to: '/akkorde', label: '🎼 Akkord-Lexikon' },
   { to: '/stimmen', label: '🎚 Stimmgerät' },
-  { to: '/neu', label: '✚ Eigenen Tab anlegen' },
+  { to: '/einfuegen', label: '📋 Song einfügen' },
 ]
 
 /** „Mehr“: selten genutzte Bereiche und Farbschema – oben als Dropdown, auf dem Handy als Blatt von unten */
@@ -114,6 +115,7 @@ export default function App() {
         <Route path="/fuer-dich" element={<ForYou />} />
         <Route path="/singen" element={<Sing />} />
         <Route path="/tipps" element={<Tips />} />
+        <Route path="/einfuegen" element={<Import />} />
         <Route path="/akkorde" element={<ChordLibrary />} />
         <Route path="/stimmen" element={<Tuner />} />
         <Route path="/listen" element={<Lists />} />
