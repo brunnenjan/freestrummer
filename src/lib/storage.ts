@@ -90,13 +90,13 @@ export function useCustomSongs() {
 }
 
 export function exportSongs(songs: Song[], lists: SongList[] = []) {
-  const blob = new Blob([JSON.stringify({ app: 'saitenblatt', version: 2, songs, lists }, null, 2)], {
+  const blob = new Blob([JSON.stringify({ app: 'freestrummer', version: 2, songs, lists }, null, 2)], {
     type: 'application/json',
   })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `saitenblatt-tabs-${new Date().toISOString().slice(0, 10)}.json`
+  a.download = `freestrummer-songs-${new Date().toISOString().slice(0, 10)}.json`
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

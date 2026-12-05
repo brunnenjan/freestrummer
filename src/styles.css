@@ -1,4 +1,4 @@
-/* ---------- Saitenblatt: Farben & Grundlagen ---------- */
+/* ---------- Freestrummer: Farben & Grundlagen ---------- */
 :root {
   --bg: #f5f1e8;
   --surface: #fffdf8;
@@ -942,3 +942,4 @@ a.chip { text-decoration: none; color: var(--text); }
 .about-badges { line-height: 2.2; margin: 0; }
 .site-footer a { color: inherit; }
 .own-box .export-hint, .own-box .private-notice { flex-basis: 100%; }
+.finder { grid-template-columns: minmax(0, 1fr); } .finder > * { min-width: 0; }

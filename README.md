@@ -1,4 +1,4 @@
-# Saitenblatt
+# Freestrummer
 
 Freie Web-App für Gitarren-Akkordblätter und Fingerstyle-Tabs – sortiert nach Schwierigkeit, mit Auto-Scroll, Transponieren, Griffbildern und einem Editor für eigene Tabs.
 
@@ -108,7 +108,7 @@ Griffe stehen in `src/lib/chords.ts`: offene Griffe in `OPEN`, verschiebbare Bar
 
 Bitte nur Songs aufnehmen, deren Melodie **und** Text gemeinfrei sind (in der Regel: Urheber:in seit mehr als 70 Jahren verstorben oder traditionell), und eigene Arrangements schreiben – keine Transkriptionen von Tab-Seiten oder aus Notenausgaben kopieren. Urheberrechtlich geschützte Songs brauchen eine Lizenz. Das gilt auch für „kostenlose“ Tabs auf Tab-Seiten: Das sind meist Abschriften geschützter Songs. Legale Quellen für gemeinfreie Stücke (IMSLP, Mutopia, ClassTab) sind in der Bibliothek verlinkt.
 
-Für **geschützte Pop-Songs** enthält Saitenblatt nur **Akkord-Charts** (`chordsOnly: true`): Abschnitte, Akkordfolgen, Anschlag und Kapo – Akkordfolgen allein sind nicht schutzfähig. Liedtexte, Melodien, Riffs und Tabs dieser Songs dürfen nicht ergänzt werden. Den Text kennt man oder findet ihn in lizenzierten Quellen.
+Für **geschützte Pop-Songs** enthält Freestrummer nur **Akkord-Charts** (`chordsOnly: true`): Abschnitte, Akkordfolgen, Anschlag und Kapo – Akkordfolgen allein sind nicht schutzfähig. Liedtexte, Melodien, Riffs und Tabs dieser Songs dürfen nicht ergänzt werden. Den Text kennt man oder findet ihn in lizenzierten Quellen.
 
 ### Eigene Songs: nur privat und lokal
 
@@ -118,3 +118,5 @@ Für **geschützte Pop-Songs** enthält Saitenblatt nur **Akkord-Charts** (`chor
 - „Sichern (JSON)“ ist für die eigene Sicherung oder eigene Geräte gedacht, nicht zum Weitergeben.
 - Die Seite „Rechtliches & Über“ (`/ueber`) fasst das zusammen. Keine Rechtsberatung.
 
+
+> Hinweis: Die App hieß früher „Saitenblatt“. Die Schlüssel im Browser-Speicher (`saitenblatt.*`) bleiben absichtlich so, damit vorhandene eigene Songs, Listen und Einstellungen erhalten bleiben.

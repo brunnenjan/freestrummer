@@ -3,11 +3,11 @@ import type { Song } from '../../types'
 const song: Song = {
   id: "etuede-a-moll",
   title: "Etüde in a-Moll (Barré-Arpeggien)",
-  artist: "Saitenblatt-Studie (im klassischen Stil)",
+  artist: "Freestrummer-Studie (im klassischen Stil)",
   difficulty: 'advanced',
   type: 'tab',
   genre: ['Klassik'],
-  album: 'Saitenblatt-Studien',
+  album: 'Freestrummer-Studien',
   key: "Am",
   timeSignature: '3/4',
   tempo: 90,

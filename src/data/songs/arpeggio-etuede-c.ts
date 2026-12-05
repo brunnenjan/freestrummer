@@ -3,11 +3,11 @@ import type { Song } from '../../types'
 const song: Song = {
   id: "arpeggio-etuede-c",
   title: "Arpeggio-Etüde in C",
-  artist: "Saitenblatt-Studie (im klassischen Stil)",
+  artist: "Freestrummer-Studie (im klassischen Stil)",
   difficulty: 'intermediate',
   type: 'tab',
   genre: ['Klassik'],
-  album: 'Saitenblatt-Studien',
+  album: 'Freestrummer-Studien',
   key: "C",
   timeSignature: '4/4',
   tempo: 80,

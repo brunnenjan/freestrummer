@@ -90,7 +90,7 @@ export default function App() {
       <header className="site-header">
         <Link to="/" className="brand">
           <Logo />
-          <span>Saitenblatt</span>
+          <span>Freestrummer</span>
         </Link>
         <HeaderSearch />
         <nav className="main-nav" aria-label="Hauptmenü">
@@ -128,7 +128,7 @@ export default function App() {
         <Route path="*" element={<Songs />} />
       </Routes>
       <footer className="site-footer">
-        Saitenblatt · gemeinfreie Songs in eigenen Arrangements und Akkord-Charts · eigene Songs bleiben lokal in deinem Browser ·{' '}
+        Freestrummer · gemeinfreie Songs in eigenen Arrangements und Akkord-Charts · eigene Songs bleiben lokal in deinem Browser ·{' '}
         <Link to="/ueber">Rechtliches &amp; Über</Link>
       </footer>
     </HashRouter>

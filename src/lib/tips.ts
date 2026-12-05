@@ -84,7 +84,7 @@ export const BEGINNER_GUIDE: Guide[] = [
     title: 'Die ersten Akkorde',
     points: [
       'Starte mit Em, Am, C, G und D – damit kannst du hunderte Songs begleiten.',
-      'Viele Einsteiger-Songs in Saitenblatt brauchen nur drei oder vier dieser Griffe. Unter „Mehr Filter“ → „✓ Meine Akkorde“ findest du sie.',
+      'Viele Einsteiger-Songs in Freestrummer brauchen nur drei oder vier dieser Griffe. Unter „Mehr Filter“ → „✓ Meine Akkorde“ findest du sie.',
       'F und Bm sind Barré-Griffe und am Anfang schwer. Nutze „Akkorde vereinfachen“ (Taste S) oder einen Kapo, bis sie sitzen.',
     ],
   },
@@ -108,7 +108,7 @@ export const BEGINNER_GUIDE: Guide[] = [
     title: 'Singen & Spielen',
     points: [
       'Erst die Akkorde automatisieren, dann summen, dann singen.',
-      'Unter „Zum Singen“ legst du deine Stimmlage fest – Saitenblatt stellt Songs automatisch in eine Tonart, die zu deiner Stimme passt.',
+      'Unter „Zum Singen“ legst du deine Stimmlage fest – Freestrummer stellt Songs automatisch in eine Tonart, die zu deiner Stimme passt.',
       'Passt die Tonart nicht, transponiere mit der Tonart-Auswahl in der Songansicht – oder setze einen Kapo, dann bleiben die Griffe gleich.',
     ],
   },
