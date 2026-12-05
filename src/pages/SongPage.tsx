@@ -215,15 +215,6 @@ export function SongPage() {
   const versions = versionsOf(all, song)
   const ownVersion = song.custom ? undefined : versions.find((v) => v.custom)
   const moreByArtist = groupSongs(songsByArtist(all, artistName(song.artist)).filter((s) => groupOf(s) !== groupOf(song)))
-  // Ähnlich: gleiches Haupt-Genre, anderer Interpret, Level möglichst nah
-  const similar = groupSongs(
-    all.filter((s) => groupOf(s) !== groupOf(song) && artistName(s.artist) !== artistName(song.artist) && !!song.genre?.[0] && s.genre?.[0] === song.genre[0]),
-  )
-    .sort((a, b) => {
-      const lv = (g: (typeof a)) => Math.abs(['beginner', 'intermediate', 'advanced'].indexOf(g.versions[0].difficulty) - ['beginner', 'intermediate', 'advanced'].indexOf(song.difficulty))
-      return lv(a) - lv(b) || (a.title < b.title ? -1 : 1)
-    })
-    .slice(0, 4)
   const tips = songTips(song, chords, { capoHint: capoHint && capoHint.easy > 0 ? capoHint : null, known: profile.onboarded ? profile.knownChords : [] })
   // Tonarten −6 … +6 plus die aktuelle, falls weiter weg
   const keyOptions = [...new Set([...Array.from({ length: 13 }, (_, i) => i - 6), transpose])].sort((a, b) => a - b)
@@ -422,11 +413,6 @@ export function SongPage() {
           </div>
         )}
 
-        {(versions.length > 1 || song.notes || capoHint) && (
-          <a href="#song-extras" className="extras-link" onClick={(e) => { e.preventDefault(); document.getElementById('song-extras')?.scrollIntoView({ behavior: 'smooth' }) }}>
-            {versions.length > 1 ? `${versions.length} Versionen · ` : ''}Hinweise & Lernstatus ↓
-          </a>
-        )}
       </header>
 
       {showChords && chords.length > 0 && (
@@ -470,7 +456,7 @@ export function SongPage() {
         )}
 
         {tips.length > 0 && (
-          <details className="song-tips" open={song.difficulty === 'beginner' || profile.level === 'beginner'}>
+          <details className="song-tips">
             <summary>🌱 Tipps für diesen Song</summary>
             <ul>{tips.map((t) => <li key={t.text}><span aria-hidden>{t.icon}</span> {t.text}</li>)}</ul>
             <Link to="/tipps" className="link">Alle Einsteiger-Tipps →</Link>
@@ -512,7 +498,7 @@ export function SongPage() {
         )}
       </section>
 
-      {(moreByArtist.length > 0 || similar.length > 0) && (
+      {moreByArtist.length > 0 && (
         <section className="more-songs">
           {moreByArtist.length > 0 && (
             <>
@@ -523,14 +509,6 @@ export function SongPage() {
                 {moreByArtist.slice(0, 5).map((g) => <SongGroupRow key={g.key} group={g} hideArtist status={(id) => stats.status[id]} />)}
               </ul>
               {moreByArtist.length > 5 && <Link to={artistPath(song.artist)} className="link more">Alle {moreByArtist.length + 1} Songs →</Link>}
-            </>
-          )}
-          {similar.length > 0 && (
-            <>
-              <h2>Ähnliche Songs</h2>
-              <ul className="song-list group-list">
-                {similar.map((g) => <SongGroupRow key={g.key} group={g} status={(id) => stats.status[id]} />)}
-              </ul>
             </>
           )}
         </section>
@@ -544,8 +522,7 @@ export function SongPage() {
           </p>
         ) : (
           <p>
-            Ende · {status !== 'mastered' && <><button className="link" onClick={() => markStatus('mastered')}>Als „Kann ich“ markieren</button> · </>}
-            <Link to="/fuer-dich">Was als Nächstes?</Link>
+            Ende{status !== 'mastered' && <> · <button className="link" onClick={() => markStatus('mastered')}>Als „Kann ich“ markieren</button></>}
           </p>
         )}
       </footer>

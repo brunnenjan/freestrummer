@@ -35,16 +35,17 @@ function ThemeToggle() {
 
 const NAV: { to: string; label: string; short?: string; icon: string }[] = [
   { to: '/', label: 'Songs', icon: '♫' },
-  { to: '/fuer-dich', label: 'Für dich', icon: '★' },
   { to: '/singen', label: 'Singen', icon: '🎤' },
+  { to: '/einfuegen', label: 'Einfügen', icon: '＋' },
   { to: '/listen', label: 'Listen', icon: '♥' },
 ]
 
 const MORE = [
+  { to: '/fuer-dich', label: '★ Songs für mein Level' },
   { to: '/tipps', label: '🌱 Tipps für Einsteiger' },
   { to: '/akkorde', label: '🎼 Akkord-Lexikon' },
   { to: '/stimmen', label: '🎚 Stimmgerät' },
-  { to: '/einfuegen', label: '📋 Song einfügen' },
+  { to: '/neu', label: '✎ Song von Hand schreiben' },
   { to: '/ueber', label: 'ⓘ Rechtliches & Über' },
 ]
 

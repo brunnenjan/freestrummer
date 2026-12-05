@@ -39,6 +39,16 @@ export function About() {
         </p>
       </section>
 
+      <section className="tip-card">
+        <h2>Freie Quellen für weitere Stücke</h2>
+        <ul>
+          <li><a href="https://imslp.org/wiki/Category:For_guitar" target="_blank" rel="noreferrer">IMSLP</a>: gemeinfreie Noten, große Gitarren-Sammlung</li>
+          <li><a href="https://www.mutopiaproject.org/cgibin/make-table.cgi?Instrument=Guitar" target="_blank" rel="noreferrer">Mutopia Project</a>: freie, neu gesetzte Noten für Gitarre</li>
+          <li><a href="https://www.classtab.org/" target="_blank" rel="noreferrer">ClassTab</a>: kostenlose Tabs klassischer Gitarrenstücke</li>
+          <li><a href="https://www.traditionalmusic.co.uk/" target="_blank" rel="noreferrer">Traditional Music Library</a>: Texte und Akkorde von Volksliedern</li>
+        </ul>
+      </section>
+
       <p className="muted small-print">
         Diese Hinweise sind keine Rechtsberatung. Im Zweifel frag bei einer Fachanwältin oder einem Fachanwalt für Urheberrecht nach.{' '}
         <Link to="/">Zurück zu den Songs</Link>

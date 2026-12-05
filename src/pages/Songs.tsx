@@ -5,7 +5,7 @@ import { DIFFICULTIES, DIFFICULTY_LABEL, GENRES, TYPE_LABEL } from '../types'
 import { DifficultyBadge } from '../components/DifficultyBadge'
 import { SongGroupRow } from '../components/SongGroupRow'
 import { artistName, groupSongs, matches, norm, useAllSongs } from '../lib/songs'
-import { missingChords, recommend, songChords } from '../lib/recommend'
+import { missingChords, songChords } from '../lib/recommend'
 import { canonical, isChord } from '../lib/chords'
 import { useProfile, useStats } from '../lib/profile'
 import { useLists } from '../lib/lists'
@@ -106,7 +106,7 @@ export function Songs() {
       {!anyFilter && (
         <section className="hero">
           <h1>Akkorde & Tabs zum Mitspielen</h1>
-          <p>Songs nach Schwierigkeit, mit Griffbildern, Transponieren und Auto-Scroll. Kostenlos und ohne Anmeldung.</p>
+          <p>Song suchen, antippen, spielen. Kostenlos und ohne Anmeldung.</p>
         </section>
       )}
 
@@ -247,28 +247,11 @@ export function Songs() {
   )
 }
 
+/** Unter der Liste nur noch: eigene Songs einfügen, sichern, importieren */
 function HomeExtras({ custom }: { custom: ReturnType<typeof useAllSongs>['custom'] }) {
-  const { all } = useAllSongs()
   const lists = useLists()
-  const { profile } = useProfile()
-  const { stats } = useStats()
   const [message, setMessage] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
-  const recent = useMemo(
-    () =>
-      Object.entries(stats.views)
-        .sort((a, b) => b[1].last - a[1].last)
-        .map(([id]) => all.find((s) => s.id === id))
-        .filter((s): s is Song => !!s)
-        .slice(0, 4),
-    [stats.views, all],
-  )
-  const picks = useMemo(() => {
-    if (!profile.onboarded) return []
-    const r = recommend(all, profile, stats, [])
-    const seen = new Set<string>()
-    return [...r.playNow, ...r.oneNewChord, ...r.challenge].filter((x) => !seen.has(x.song.id) && seen.add(x.song.id)).slice(0, 3)
-  }, [all, profile, stats])
 
   const onImport = async (file: File | undefined) => {
     if (!file) return
@@ -284,81 +267,26 @@ function HomeExtras({ custom }: { custom: ReturnType<typeof useAllSongs>['custom
   }
 
   return (
-    <>
-      <div className="home-cards home-bottom">
-        {recent.length > 0 && (
-          <section className="home-card">
-            <h2>Weiterspielen</h2>
-            <ul className="mini-list">
-              {recent.map((s) => (
-                <li key={s.id}>
-                  <Link to={`/song/${s.id}`}>
-                    <span>{s.title}</span>
-                    <DifficultyBadge level={s.difficulty} compact />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <section className="home-card accent">
-          <h2>Für dich</h2>
-          {picks.length ? (
-            <ul className="mini-list">
-              {picks.map((r) => (
-                <li key={r.song.id}>
-                  <Link to={`/song/${r.song.id}`}>
-                    <span>{r.song.title}</span>
-                    <small className="muted">{r.reasons[0]}</small>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="muted">Sag uns dein Level und deine Akkorde – wir schlagen dir passende Songs vor.</p>
-          )}
-          <Link to="/fuer-dich" className="btn primary">{profile.onboarded ? 'Alle Empfehlungen' : 'Empfehlungen einrichten'}</Link>
-        </section>
-        <section className="home-card">
-          <h2>Neu an der Gitarre?</h2>
-          <p className="muted">Die ersten Akkorde, Wechsel üben, Rhythmus – kurz erklärt.</p>
-          <Link to="/tipps" className="btn">🌱 Tipps für Einsteiger</Link>
-        </section>
-      </div>
-
-      <section className="own-box">
-        <div>
-          <h2>Meine Tabs</h2>
-          <p>
-            {custom.songs.length
-              ? `${custom.songs.length} ${custom.songs.length === 1 ? 'eigener Song' : 'eigene Songs'} in diesem Browser.`
-              : 'Akkordblatt kopieren, einfügen, fertig – deine Songs mit Text bleiben nur in deinem Browser.'}
-          </p>
-          {message && <p className="notice" role="status">{message}</p>}
-        </div>
-        <div className="own-actions">
-          <Link to="/einfuegen" className="btn primary">📋 Song einfügen</Link>
-          <Link to="/neu" className="btn">Von Hand anlegen</Link>
-          <button className="btn" onClick={() => exportSongs(custom.songs, lists.lists)}>Sichern (JSON)</button>
-          <button className="btn" onClick={() => fileRef.current?.click()}>Importieren</button>
-          <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
-        </div>
-        <p className="muted export-hint">„Sichern“ ist für deine eigene Sicherung oder deine anderen Geräte gedacht, nicht zum Weitergeben geschützter Songs.</p>
-        <PrivateNotice compact />
-      </section>
-
-      <details className="sources">
-        <summary>Freie Quellen für weitere Stücke</summary>
-        <p className="muted">
-          Legal frei verfügbare Noten und Tabs gemeinfreier Musik – übernehmen kannst du sie über „Eigenen Tab anlegen“.
+    <section className="own-box">
+      <div>
+        <h2>Meine Songs</h2>
+        <p>
+          {custom.songs.length
+            ? `${custom.songs.length} ${custom.songs.length === 1 ? 'eigener Song' : 'eigene Songs'} auf diesem Gerät.`
+            : 'Akkordblatt kopieren, einfügen, fertig.'}
         </p>
-        <ul>
-          <li><a href="https://imslp.org/wiki/Category:For_guitar" target="_blank" rel="noreferrer">IMSLP</a> – gemeinfreie Noten, große Gitarren-Sammlung</li>
-          <li><a href="https://www.mutopiaproject.org/cgibin/make-table.cgi?Instrument=Guitar" target="_blank" rel="noreferrer">Mutopia Project</a> – freie, neu gesetzte Noten für Gitarre</li>
-          <li><a href="https://www.classtab.org/" target="_blank" rel="noreferrer">ClassTab</a> – kostenlose Tabs klassischer Gitarrenstücke</li>
-          <li><a href="https://www.traditionalmusic.co.uk/" target="_blank" rel="noreferrer">Traditional Music Library</a> – Texte und Akkorde von Volksliedern</li>
-        </ul>
-      </details>
-    </>
+        {message && <p className="notice" role="status">{message}</p>}
+      </div>
+      <div className="own-actions">
+        <Link to="/einfuegen" className="btn primary">📋 Song einfügen</Link>
+        <button className="btn" onClick={() => exportSongs(custom.songs, lists.lists)}>Sichern</button>
+        <button className="btn" onClick={() => fileRef.current?.click()}>Wiederherstellen</button>
+        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
+      </div>
+      <p className="muted export-hint">
+        „Sichern“ speichert deine Songs als Datei, für dich oder dein anderes Gerät, nicht zum Weitergeben geschützter Songs.
+      </p>
+      <PrivateNotice compact />
+    </section>
   )
 }

@@ -12,6 +12,10 @@ npm run dev      # Entwicklungsserver auf http://localhost:5173
 npm run build    # Produktions-Build nach dist/
 ```
 
+Am Handy (im selben WLAN): `npm run dev -- --host` starten und die angezeigte „Network“-Adresse (z. B. `http://192.168.x.x:5173`) im Handy-Browser öffnen. Über „Zum Home-Bildschirm“ wird daraus ein App-Symbol.
+
+**So funktioniert die App:** Unten bzw. oben gibt es nur fünf Bereiche – **Songs** (suchen und spielen), **Singen** (Tonart passend zur Stimme), **Einfügen** (eigenes Akkordblatt mit Text), **Listen** (Favoriten, Setlists) und **Mehr** (Empfehlungen, Tipps, Akkord-Lexikon, Stimmgerät, Rechtliches).
+
 ## Funktionen
 
 - **Songs (Startseite)**: eine einzige Song-Liste mit Suchfeld (Titel, Interpret, Album), Genre-Chips und Level. Interpret, Album, Art, Akkorde und „Passt zu meiner Stimme“ stecken unter „Mehr Filter“. Alle Filter stehen in der URL (z. B. `/#/?genre=Pop&level=beginner`). Darunter: Weiterspielen, Empfehlungen, Einsteiger-Tipps, Meine Tabs.
