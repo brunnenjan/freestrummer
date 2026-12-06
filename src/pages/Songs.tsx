@@ -293,7 +293,7 @@ function MissingCount() {
   if (!n) return null
   return (
     <p className="missing-count">
-      📝 Bei {n} {n === 1 ? 'Song' : 'Songs'}, die du übst oder gespeichert hast, fehlt noch der Text. <Link to="/einfuegen">Zur Liste</Link>
+      📝 Bei {n} {n === 1 ? 'Song' : 'Songs'}, die du übst oder gespeichert hast, fehlt noch der Text. <Link to="/sammeln">Jetzt sammeln</Link>
     </p>
   )
 }

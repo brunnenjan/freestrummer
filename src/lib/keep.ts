@@ -4,6 +4,7 @@ import type { Song } from '../types'
 import type { Stats } from './profile'
 import type { SongList } from './lists'
 import { groupOf } from './songs'
+import { cleanPageTitle, isCollecting } from './collect'
 
 const BACKUP_KEY = 'saitenblatt.lastBackup'
 const SHARED_KEY = 'saitenblatt.shared'
@@ -87,7 +88,7 @@ export function useStorageInfo(): StorageInfo {
 export function catchSharedText(loc: Location = window.location) {
   const q = new URLSearchParams(loc.search)
   const text = q.get('text') ?? ''
-  const title = q.get('title') ?? ''
+  const title = cleanPageTitle(q.get('title') ?? '')
   if (!text.trim() && !title.trim()) return
   const combined = title && !text.includes(title) ? `${title}\n${text}` : text || title
   try {
@@ -95,7 +96,8 @@ export function catchSharedText(loc: Location = window.location) {
   } catch {
     /* ignorieren */
   }
-  history.replaceState(null, '', loc.pathname + '#/einfuegen')
+  // Im Sammelmodus wird direkt gespeichert und zum nächsten Song gesprungen
+  history.replaceState(null, '', loc.pathname + (isCollecting() ? '#/sammeln' : '#/einfuegen'))
 }
 
 /** Geteilten Text lesen (ohne zu löschen, damit Reacts Doppel-Aufruf im Strict Mode nichts verliert) */

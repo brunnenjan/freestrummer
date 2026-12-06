@@ -988,3 +988,33 @@ a.chip { text-decoration: none; color: var(--text); }
 .export-buttons.compact { display: contents; }
 .bookmarklet-btn { cursor: grab; }
 .bookmarklet ol { padding-left: 1.2em; }
+
+/* Sammelmodus */
+.missing-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.missing-head h2 { margin: 0; }
+.collect-saved {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; align-items: center;
+  padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); margin: 12px 0;
+}
+.collect-saved-actions { display: flex; gap: 14px; }
+.collect-card {
+  margin: 16px 0; padding: 18px; border-radius: 16px; background: var(--surface);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.collect-card h2 { margin: 4px 0 2px; font-size: 1.6rem; }
+.collect-card.done { text-align: center; }
+.collect-progress { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.collect-steps { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 10px; }
+.btn.big { padding: 12px 18px; font-size: 1.05rem; }
+.collect-paste { width: 100%; margin-top: 4px; }
+.collect-skip { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+.collect-all { margin: 4px 0 8px; }
+.collect-next { margin: 8px 0 20px; }
+.collect-next summary { cursor: pointer; color: var(--muted); }
+.collect-howto { margin-top: 24px; }
+.howto-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; }
+.howto-grid h3 { margin: 0 0 4px; font-size: 1rem; }
+.howto-grid ol { margin: 0; padding-left: 1.2em; }
+@media (max-width: 560px) {
+  .collect-steps .btn { flex: 1 1 100%; text-align: center; }
+}

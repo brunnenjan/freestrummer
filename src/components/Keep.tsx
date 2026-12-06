@@ -58,7 +58,10 @@ export function MissingTexts({ limit = 8 }: { limit?: number }) {
 
   return (
     <section className="missing-texts">
-      <h2>Text fehlt noch {items.length > 0 && <span className="count">{items.length}</span>}</h2>
+      <div className="missing-head">
+        <h2>Text fehlt noch {items.length > 0 && <span className="count">{items.length}</span>}</h2>
+        {items.length > 0 && <Link to="/sammeln" className="btn primary">▶ Sammelmodus</Link>}
+      </div>
       <p className="muted">
         {showAll
           ? 'Alle Akkord-Charts, zu denen du noch keinen Text eingefügt hast.'

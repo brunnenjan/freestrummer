@@ -128,7 +128,7 @@ export function Bookmarklet() {
     'javascript:(()=>{let t=String(getSelection()).trim();' +
     "if(!t){const p=[...document.querySelectorAll('pre')].sort((a,b)=>b.innerText.length-a.innerText.length)[0];t=p?p.innerText.trim():''}" +
     "if(!t){alert('Markiere zuerst das Akkordblatt auf der Seite.');return}" +
-    `window.open(${JSON.stringify(app)}+'?title='+encodeURIComponent(document.title)+'&text='+encodeURIComponent(t),'_blank')})()`
+    `window.open(${JSON.stringify(app)}+'?title='+encodeURIComponent(document.title)+'&text='+encodeURIComponent(t),'freestrummer')})()`
   // React mag keine javascript:-Links im JSX, deshalb direkt setzen
   useEffect(() => {
     ref.current?.setAttribute('href', code)

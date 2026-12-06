@@ -6,6 +6,7 @@ import { ListDetail, Lists } from './pages/Lists'
 import { ForYou } from './pages/ForYou'
 import { Sing } from './pages/Sing'
 import { Tips } from './pages/Tips'
+import { Collect } from './pages/Collect'
 import { Import } from './pages/Import'
 import { About } from './pages/About'
 import { ChordLibrary } from './pages/ChordLibrary'
@@ -118,6 +119,7 @@ export default function App() {
         <Route path="/singen" element={<Sing />} />
         <Route path="/tipps" element={<Tips />} />
         <Route path="/einfuegen" element={<Import />} />
+        <Route path="/sammeln" element={<Collect />} />
         <Route path="/ueber" element={<About />} />
         <Route path="/akkorde" element={<ChordLibrary />} />
         <Route path="/stimmen" element={<Tuner />} />
