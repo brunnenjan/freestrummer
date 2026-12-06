@@ -10,9 +10,9 @@ import { canonical, isChord } from '../lib/chords'
 import { useProfile, useStats } from '../lib/profile'
 import { useLists } from '../lib/lists'
 import { fitSong, voiceRange } from '../lib/voice'
-import { exportSongs, parseImportFile } from '../lib/storage'
 import { PrivateNotice } from '../components/Legal'
 import { BackupReminder } from '../components/Keep'
+import { ExportButtons, ImportReport, useFileImport } from '../components/Transfer'
 import { missingTexts } from '../lib/keep'
 
 type SortKey = 'level' | 'title' | 'artist'
@@ -251,22 +251,8 @@ export function Songs() {
 
 /** Unter der Liste nur noch: eigene Songs einfügen, sichern, importieren */
 function HomeExtras({ custom }: { custom: ReturnType<typeof useAllSongs>['custom'] }) {
-  const lists = useLists()
-  const [message, setMessage] = useState('')
+  const { run, lines, busy } = useFileImport()
   const fileRef = useRef<HTMLInputElement>(null)
-
-  const onImport = async (file: File | undefined) => {
-    if (!file) return
-    try {
-      const { songs, lists: ls } = await parseImportFile(file)
-      const n = songs.length ? custom.importMany(songs) : 0
-      if (ls.length) lists.importMany(ls)
-      setMessage(`${n} ${n === 1 ? 'Song' : 'Songs'} und ${ls.length} ${ls.length === 1 ? 'Liste' : 'Listen'} importiert.`)
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : 'Import fehlgeschlagen.')
-    }
-    if (fileRef.current) fileRef.current.value = ''
-  }
 
   return (
     <section className="own-box">
@@ -277,18 +263,21 @@ function HomeExtras({ custom }: { custom: ReturnType<typeof useAllSongs>['custom
             ? `${custom.songs.length} ${custom.songs.length === 1 ? 'eigener Song' : 'eigene Songs'} auf diesem Gerät.`
             : 'Akkordblatt kopieren, einfügen, fertig.'}
         </p>
-        {message && <p className="notice" role="status">{message}</p>}
       </div>
       <div className="own-actions">
         <Link to="/einfuegen" className="btn primary">📋 Song einfügen</Link>
-        <button className="btn" onClick={() => exportSongs(custom.songs, lists.lists)}>Sichern</button>
-        <button className="btn" onClick={() => fileRef.current?.click()}>Wiederherstellen</button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
+        <ExportButtons compact />
+        <button className="btn" onClick={() => fileRef.current?.click()} disabled={busy}>Importieren</button>
+        <input ref={fileRef} type="file" multiple hidden onChange={(e) => {
+          run(e.target.files)
+          e.target.value = ''
+        }} />
       </div>
+      <ImportReport lines={lines} />
       <BackupReminder />
       <MissingCount />
       <p className="muted export-hint">
-        „Sichern“ speichert deine Songs als Datei, für dich oder dein anderes Gerät, nicht zum Weitergeben geschützter Songs.
+        „Alles sichern“ ist für dich und deine anderen Geräte, nicht zum Weitergeben geschützter Songs.
       </p>
       <PrivateNotice compact />
     </section>

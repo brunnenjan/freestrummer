@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Song } from '../types'
 import { DIFFICULTIES } from '../types'
-import { isList, type SongList } from './lists'
-import { markBackup, requestPersist } from './keep'
+import { requestPersist } from './keep'
 
 const KEY = 'saitenblatt.customSongs.v1'
 
@@ -92,28 +91,6 @@ export function useCustomSongs() {
   }, [])
 
   return { songs, save, remove, importMany }
-}
-
-export function exportSongs(songs: Song[], lists: SongList[] = []) {
-  const blob = new Blob([JSON.stringify({ app: 'freestrummer', version: 2, songs, lists }, null, 2)], {
-    type: 'application/json',
-  })
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `freestrummer-songs-${new Date().toISOString().slice(0, 10)}.json`
-  a.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-  markBackup()
-}
-
-export async function parseImportFile(file: File): Promise<{ songs: Song[]; lists: SongList[] }> {
-  const data = JSON.parse(await file.text())
-  const list: unknown[] = Array.isArray(data) ? data : Array.isArray(data?.songs) ? data.songs : [data]
-  const songs = list.filter(isSong)
-  const lists: SongList[] = Array.isArray(data?.lists) ? data.lists.filter(isList) : []
-  if (!songs.length && !lists.length) throw new Error('Keine gültigen Songs oder Listen in der Datei gefunden.')
-  return { songs, lists }
 }
 
 export function useLocalSetting<T>(key: string, initial: T) {

@@ -112,6 +112,15 @@ export function parsePastedSheet(text: string): ParsedSheet {
         return
       }
     }
+    // „Title: …“ / „Artist: …“ (OnSong, OpenSong, viele Text-Exporte)
+    if ((m = t.match(/^(title|titel)\s*:\s*(.+)$/i))) {
+      out.title = m[2].trim()
+      return
+    }
+    if ((m = t.match(/^(artist|interpret|author|autor|by)\s*:\s*(.+)$/i))) {
+      out.artist = m[2].trim()
+      return
+    }
     if ((m = t.match(/^(key|tonart)\s*[:\-]\s*([A-H][#b]?m?)\b/i))) {
       out.key = m[2]
       return

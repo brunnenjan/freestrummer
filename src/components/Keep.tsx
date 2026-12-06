@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAllSongs } from '../lib/songs'
 import { useStats } from '../lib/profile'
 import { useLists } from '../lib/lists'
-import { exportSongs } from '../lib/storage'
+import { exportEverything } from '../lib/transfer'
 import { backupStatus, KEEP_EVENT, missingTexts, useStorageInfo } from '../lib/keep'
 
 function useBackupTick() {
@@ -25,9 +25,9 @@ export function BackupReminder() {
   return (
     <div className="backup-reminder" role="status">
       <span>
-        💾 {changed} {changed === 1 ? 'Song ist' : 'Songs sind'} {since ? 'seit deiner letzten Sicherung' : 'noch nie gesichert'} neu oder geändert.
+        💾 {changed} {changed === 1 ? 'Song ist' : 'Songs sind'} {since ? 'seit deiner letzten Sicherung neu oder geändert' : 'noch nicht gesichert'}.
       </span>
-      <button className="btn small primary" onClick={() => exportSongs(custom.songs, lists)}>Jetzt sichern</button>
+      <button className="btn small primary" onClick={() => exportEverything(custom.songs, lists)}>Jetzt sichern</button>
     </div>
   )
 }
