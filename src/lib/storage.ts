@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Song } from '../types'
 import { DIFFICULTIES } from '../types'
 import { isList, type SongList } from './lists'
+import { markBackup, requestPersist } from './keep'
 
 const KEY = 'saitenblatt.customSongs.v1'
 
@@ -15,13 +16,16 @@ function read(): Song[] {
   }
 }
 
-function write(songs: Song[]) {
+/** Gibt false zurück, wenn der Browser-Speicher voll oder blockiert ist */
+function write(songs: Song[]): boolean {
+  let ok = true
   try {
     localStorage.setItem(KEY, JSON.stringify(songs))
   } catch {
-    /* Speicher voll oder blockiert */
+    ok = false
   }
   window.dispatchEvent(new Event('saitenblatt:songs'))
+  return ok
 }
 
 export function isSong(x: unknown): x is Song {
@@ -67,7 +71,8 @@ export function useCustomSongs() {
     const next = { ...song, custom: true, updatedAt: Date.now() }
     if (i >= 0) list[i] = next
     else list.push(next)
-    write(list)
+    requestPersist()
+    return write(list)
   }, [])
 
   const remove = useCallback((id: string) => {
@@ -77,13 +82,13 @@ export function useCustomSongs() {
   const importMany = useCallback((incoming: Song[]) => {
     const list = read()
     for (const s of incoming) {
-      const next = { ...s, custom: true }
+      const next = { ...s, custom: true, updatedAt: s.updatedAt ?? Date.now() }
       const i = list.findIndex((x) => x.id === s.id)
       if (i >= 0) list[i] = next
       else list.push(next)
     }
-    write(list)
-    return incoming.length
+    requestPersist()
+    return write(list) ? incoming.length : 0
   }, [])
 
   return { songs, save, remove, importMany }
@@ -99,6 +104,7 @@ export function exportSongs(songs: Song[], lists: SongList[] = []) {
   a.download = `freestrummer-songs-${new Date().toISOString().slice(0, 10)}.json`
   a.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+  markBackup()
 }
 
 export async function parseImportFile(file: File): Promise<{ songs: Song[]; lists: SongList[] }> {

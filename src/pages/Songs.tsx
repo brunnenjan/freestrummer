@@ -12,6 +12,8 @@ import { useLists } from '../lib/lists'
 import { fitSong, voiceRange } from '../lib/voice'
 import { exportSongs, parseImportFile } from '../lib/storage'
 import { PrivateNotice } from '../components/Legal'
+import { BackupReminder } from '../components/Keep'
+import { missingTexts } from '../lib/keep'
 
 type SortKey = 'level' | 'title' | 'artist'
 const PAGE = 30
@@ -283,10 +285,26 @@ function HomeExtras({ custom }: { custom: ReturnType<typeof useAllSongs>['custom
         <button className="btn" onClick={() => fileRef.current?.click()}>Wiederherstellen</button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => onImport(e.target.files?.[0])} />
       </div>
+      <BackupReminder />
+      <MissingCount />
       <p className="muted export-hint">
         „Sichern“ speichert deine Songs als Datei, für dich oder dein anderes Gerät, nicht zum Weitergeben geschützter Songs.
       </p>
       <PrivateNotice compact />
     </section>
+  )
+}
+
+/** Kurzer Hinweis, wie viele deiner Songs noch ohne Text sind */
+function MissingCount() {
+  const { all } = useAllSongs()
+  const { stats } = useStats()
+  const { lists } = useLists()
+  const n = missingTexts(all, stats, lists).length
+  if (!n) return null
+  return (
+    <p className="missing-count">
+      📝 Bei {n} {n === 1 ? 'Song' : 'Songs'}, die du übst oder gespeichert hast, fehlt noch der Text. <Link to="/einfuegen">Zur Liste</Link>
+    </p>
   )
 }

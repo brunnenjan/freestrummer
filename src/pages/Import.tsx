@@ -1,16 +1,20 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { Song } from '../types'
 import { useAllSongs } from '../lib/songs'
 import { slugify } from '../lib/storage'
 import { buildImportedSong, findLibraryMatch, freeId, parsePastedSheet } from '../lib/importSheet'
 import { PasteImport } from '../components/PasteImport'
+import { BackupReminder, MissingTexts, StorageLine } from '../components/Keep'
+import { clearSharedText, peekSharedText } from '../lib/keep'
 
 export function Import() {
   const { all, custom } = useAllSongs()
   const fileRef = useRef<HTMLInputElement>(null)
   const [done, setDone] = useState<Song[]>([])
   const [error, setError] = useState('')
+  const [shared] = useState(peekSharedText)
+  useEffect(() => clearSharedText(), [])
 
   // Mehrere ChordPro- oder Textdateien auf einmal
   const onFiles = async (files: FileList | null) => {
@@ -47,7 +51,11 @@ export function Import() {
         als Akkord-Chart, wird deine Version damit verbunden.
       </p>
 
-      <PasteImport autoFocus />
+      {shared && <p className="notice" role="status">📲 Von einer anderen App geteilt. Prüf kurz die Vorschau und speichere.</p>}
+      <PasteImport autoFocus={!shared} initialText={shared} />
+
+      <BackupReminder />
+      <MissingTexts />
 
       <section className="import-files">
         <h2>Dateien importieren</h2>
@@ -72,9 +80,19 @@ export function Import() {
         {error && <p className="error" role="alert">{error}</p>}
       </section>
 
+      <section className="import-share">
+        <h2>Vom Handy teilen</h2>
+        <p className="muted">
+          Leg Freestrummer auf den Home-Bildschirm (im Browser-Menü „Zum Startbildschirm hinzufügen“). Danach kannst du auf Android in jeder App
+          markierten Text über <b>Teilen → Freestrummer</b> direkt hierher schicken. Auf dem iPhone geht das nicht: Dort kopierst du den Text und
+          tippst oben auf „Aus Zwischenablage einfügen“.
+        </p>
+      </section>
+
+      <StorageLine />
       <p className="muted">
-        Lieber selbst schreiben? <Link to="/neu">Song von Hand anlegen</Link> · Eine Sicherung aller eigenen Songs gibt es auf der Startseite unter
-        „Meine Tabs“.
+        Lieber selbst schreiben? <Link to="/neu">Song von Hand anlegen</Link> · Sichern und Wiederherstellen findest du auf der Startseite unter
+        „Meine Songs“.
       </p>
     </main>
   )

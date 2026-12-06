@@ -12,10 +12,24 @@ import { PrivateNotice } from './Legal'
  * Akkordblatt einfügen → eigener Song (nur lokal gespeichert).
  * Mit `base` (Songseite) wird es eine eigene Version dieses Songs, ohne `base` sucht es selbst nach dem passenden Bibliothek-Song.
  */
-export function PasteImport({ base, onCancel, autoFocus }: { base?: Song; onCancel?: () => void; autoFocus?: boolean }) {
+const canReadClipboard = typeof navigator !== 'undefined' && !!navigator.clipboard?.readText
+
+export function PasteImport({
+  base,
+  onCancel,
+  autoFocus,
+  initialText = '',
+}: {
+  base?: Song
+  onCancel?: () => void
+  autoFocus?: boolean
+  initialText?: string
+}) {
   const { all, custom } = useAllSongs()
   const navigate = useNavigate()
-  const [text, setText] = useState('')
+  const [text, setText] = useState(initialText)
+  const [clipMsg, setClipMsg] = useState('')
+  const [saveError, setSaveError] = useState('')
   const [title, setTitle] = useState('')
   const [artist, setArtist] = useState('')
   const [difficulty, setDifficulty] = useState<Song['difficulty'] | ''>('')
@@ -39,12 +53,33 @@ export function PasteImport({ base, onCancel, autoFocus }: { base?: Song; onCanc
   const save = () => {
     if (!song) return
     const id = freeId(all, song.title, slugify)
-    custom.save({ ...song, id })
+    if (!custom.save({ ...song, id })) {
+      setSaveError('Speichern ging nicht: Der Browser-Speicher ist voll oder gesperrt. Sichere deine Songs und lösche alte, die du nicht mehr brauchst.')
+      return
+    }
     navigate(`/song/${id}`)
+  }
+
+  const fromClipboard = async () => {
+    setClipMsg('')
+    try {
+      const t = await navigator.clipboard.readText()
+      if (t.trim()) setText(t)
+      else setClipMsg('Die Zwischenablage ist leer. Kopiere zuerst das Akkordblatt.')
+    } catch {
+      setClipMsg('Kein Zugriff auf die Zwischenablage. Tipp ins Feld und füge mit ⌘V / Strg+V ein (am Handy: lange drücken → Einsetzen).')
+    }
   }
 
   return (
     <div className="paste-import">
+      {canReadClipboard && (
+        <div className="clip-row">
+          <button type="button" className="btn primary" onClick={fromClipboard}>📋 Aus Zwischenablage einfügen</button>
+          <span className="muted">oder unten ins Feld einfügen</span>
+        </div>
+      )}
+      {clipMsg && <p className="warn-text" role="status">{clipMsg}</p>}
       <label className="field">
         <span className="sr-only">Akkordblatt</span>
         <textarea
@@ -99,6 +134,7 @@ export function PasteImport({ base, onCancel, autoFocus }: { base?: Song; onCanc
             </button>
             {onCancel && <button className="btn" onClick={onCancel}>Abbrechen</button>}
           </div>
+          {saveError && <p className="error" role="alert">{saveError}</p>}
 
           {song && !looksEmpty && (
             <details className="import-preview">

@@ -35,6 +35,11 @@ Am Handy (im selben WLAN): `npm run dev -- --host` starten und die angezeigte �
 - **Tonart wählen**: In der Songansicht direkt die Zieltonart aus einer Liste wählen (−6 … +6 Halbtöne) oder mit −/+ bzw. `[`/`]` schrittweise transponieren.
 - **Akkorde antippen**: Jeder Akkord im Text öffnet ein kleines Griffbild und erklingt.
 - **Schnell-Import** (`/einfuegen` und auf jeder Chart-Songseite „📋 Akkordblatt mit Text einfügen“): Akkordblatt kopieren und einfügen – Titel, Interpret, Kapo, Tonart, Stimmung und Abschnitte (`[Verse 1]` → „Strophe 1“) werden erkannt, Seiten-Kram wird entfernt. Gibt es den Song als Chart, wird die eigene Version damit verbunden (Genre, Album, Stimmumfang werden übernommen und auf Tonart/Kapo umgerechnet) und öffnet sich künftig zuerst. ChordPro- und Textdateien lassen sich auch mehrfach auf einmal importieren. Alles bleibt lokal im Browser.
+- **Texte nach und nach sammeln**:
+  - „📋 Aus Zwischenablage einfügen“ liest das kopierte Akkordblatt mit einem Tipp ein (der Browser fragt beim ersten Mal nach Erlaubnis; sonst wie gewohnt ins Feld einfügen).
+  - **Teilen → Freestrummer** (Android, wenn die App auf dem Home-Bildschirm liegt): Text aus jeder App direkt an „Einfügen“ schicken (Web Share Target im Manifest, `?title=&text=` wird beim Start abgefangen). Auf dem iPhone gibt es das nicht, dort hilft der Zwischenablage-Knopf.
+  - **„Text fehlt noch“** unter „Einfügen“: Akkord-Charts ohne eigenen Text, zuerst „Übe ich“, „Kann ich“, Songs aus Listen, dann zuletzt angesehene; optional alle Charts. „Text einfügen“ öffnet direkt das Einfügefeld auf der Songseite (`?einfuegen=1`).
+  - **Behalten**: Beim ersten Speichern bittet die App den Browser um dauerhaften Speicher (`navigator.storage.persist`). Ab drei neuen oder geänderten Songs, oder nach zwei Wochen, erinnert „Meine Songs“ ans Sichern. Ist der Speicher voll, sagt das Einfügen es, statt still zu scheitern.
 - **Tipps für Einsteiger** (`/tipps`): Griffbilder lesen, erste Akkorde, Wechsel- und Rhythmus-Training, Singen & Spielen. Auf jeder Songseite zusätzlich „Tipps für diesen Song“ (neue und schwere Griffe, Vereinfachen/Kapo, Wechsel-Übung, Start-Tempo).
 - **Editor**: erkennt eingefügte Tabs und das übliche Format „Akkordzeile über Textzeile“ automatisch.
 - Hell-/Dunkel-Modus, für Handy optimiert, offline nutzbar (Service Worker im Produktions-Build).

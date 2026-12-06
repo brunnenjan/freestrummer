@@ -49,7 +49,8 @@ export function SongPage() {
   const [capo, setCapo] = useState(baseCapo)
   const [viewMenu, setViewMenu] = useState(false)
   const [help, setHelp] = useState(false)
-  const [pasteOpen, setPasteOpen] = useState(false)
+  const [pasteOpen, setPasteOpen] = useState(params.get('einfuegen') === '1')
+
   const [chordPop, setChordPop] = useState<{ name: string; x: number; y: number } | null>(null)
   const { playing, setPlaying, toggle } = useAutoScroll(speed)
 
@@ -83,7 +84,7 @@ export function SongPage() {
     else setTranspose(0)
     setPlaying(false)
     setLoop(false)
-    setPasteOpen(false)
+    setPasteOpen(params.get('einfuegen') === '1')
     window.scrollTo({ top: 0 })
     if (id && song) recordView(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
