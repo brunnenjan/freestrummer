@@ -82,7 +82,7 @@ export function useStorageInfo(): StorageInfo {
 }
 
 /**
- * Teilen an Freestrummer (Share Target im Manifest): Der Text kommt als ?title=&text= an.
+ * Teilen an FreeStrummer (Share Target im Manifest): Der Text kommt als ?title=&text= an.
  * Wird vor dem Start der App aufgerufen, merkt sich den Text und springt zu „Einfügen“.
  */
 export function catchSharedText(loc: Location = window.location) {

@@ -91,9 +91,9 @@ export function SongPage() {
   }, [id])
 
   useEffect(() => {
-    if (song) document.title = `${song.title} – Freestrummer`
+    if (song) document.title = `${song.title} – FreeStrummer`
     return () => {
-      document.title = 'Freestrummer'
+      document.title = 'FreeStrummer'
     }
   }, [song])
 

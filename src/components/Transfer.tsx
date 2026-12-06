@@ -87,7 +87,7 @@ export function DropImport() {
           <button className="btn primary" onClick={() => ref.current?.click()} disabled={busy}>{busy ? 'Lese …' : 'Dateien auswählen'}</button>
         </p>
         <p className="muted small">
-          Erkennt automatisch: Freestrummer-Sicherung, ChordPro (.cho, .pro, .crd), OnSong, OpenSong, OpenLyrics, Songbook-Exporte (JSON),
+          Erkennt automatisch: FreeStrummer-Sicherung, ChordPro (.cho, .pro, .crd), OnSong, OpenSong, OpenLyrics, Songbook-Exporte (JSON),
           Textdateien und ZIP-Archive mit all dem. Mehrere Dateien auf einmal gehen.
         </p>
         <input ref={ref} type="file" multiple accept={ACCEPT} hidden onChange={(e) => {
@@ -120,7 +120,7 @@ export function ExportButtons({ compact }: { compact?: boolean }) {
   )
 }
 
-/** Lesezeichen für den Computer: markierten Text einer Webseite an Freestrummer schicken */
+/** Lesezeichen für den Computer: markierten Text einer Webseite an FreeStrummer schicken */
 export function Bookmarklet() {
   const ref = useRef<HTMLAnchorElement>(null)
   const app = window.location.origin + window.location.pathname
@@ -140,13 +140,13 @@ export function Bookmarklet() {
       <p className="muted">
         Zieh diesen Knopf in deine Lesezeichenleiste:{' '}
         <a ref={ref} className="btn bookmarklet-btn" onClick={(e) => e.preventDefault()} draggable>
-          🎸 An Freestrummer
+          🎸 An FreeStrummer
         </a>
       </p>
       <ol className="muted">
         <li>Öffne ein Akkordblatt auf einer Webseite, die du nutzt.</li>
         <li>Markiere den Text (oder nichts, dann wird der größte Textblock genommen).</li>
-        <li>Klick auf das Lesezeichen „🎸 An Freestrummer“: Das Blatt landet hier unter „Einfügen“, du prüfst und speicherst.</li>
+        <li>Klick auf das Lesezeichen „🎸 An FreeStrummer“: Das Blatt landet hier unter „Einfügen“, du prüfst und speicherst.</li>
       </ol>
       <p className="muted small">
         Das ist dasselbe wie Kopieren und Einfügen, nur schneller. Es läuft nur, wenn du klickst, und speichert nur bei dir. Viele Seiten

@@ -32,7 +32,7 @@ function Setup({ onDone }: { onDone: () => void }) {
   return (
     <main className="page foryou">
       <h1>Was passt zu dir?</h1>
-      <p className="muted">Drei kurze Angaben, dann schlägt Freestrummer dir passende Stücke vor. Du kannst sie jederzeit ändern.</p>
+      <p className="muted">Drei kurze Angaben, dann schlägt FreeStrummer dir passende Stücke vor. Du kannst sie jederzeit ändern.</p>
 
       <section className="setup-step">
         <h2><span className="step">1</span> Dein Level</h2>
@@ -243,7 +243,7 @@ function SingSection() {
         </>
       ) : (
         <p className="muted rec-hint">
-          Leg im Bereich <Link to="/singen">Zum Singen</Link> deine Stimmlage fest – dann zeigt Freestrummer dir Songs in der passenden Tonart.
+          Leg im Bereich <Link to="/singen">Zum Singen</Link> deine Stimmlage fest – dann zeigt FreeStrummer dir Songs in der passenden Tonart.
         </p>
       )}
     </section>

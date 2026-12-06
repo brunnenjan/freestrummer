@@ -4,7 +4,7 @@ import App from './App'
 import './styles.css'
 import { catchSharedText } from './lib/keep'
 
-// Von einer anderen App geteilter Text (Teilen → Freestrummer) landet unter „Einfügen“
+// Von einer anderen App geteilter Text (Teilen → FreeStrummer) landet unter „Einfügen“
 catchSharedText()
 
 createRoot(document.getElementById('root')!).render(

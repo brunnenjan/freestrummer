@@ -3,11 +3,11 @@ import type { Song } from '../../types'
 const song: Song = {
   id: "malaguena-etuede",
   title: "Malagueña-Etüde",
-  artist: "Freestrummer-Studie (im traditionellen Flamenco-Stil)",
+  artist: "FreeStrummer-Studie (im traditionellen Flamenco-Stil)",
   difficulty: 'advanced',
   type: 'tab',
   genre: ['Klassik'],
-  album: 'Freestrummer-Studien',
+  album: 'FreeStrummer-Studien',
   key: "E (phrygisch)",
   timeSignature: '3/4',
   tempo: 132,

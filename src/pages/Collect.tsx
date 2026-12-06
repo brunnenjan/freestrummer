@@ -37,7 +37,7 @@ export function Collect() {
 
   useEffect(() => {
     markCollecting()
-    document.title = 'Texte sammeln – Freestrummer'
+    document.title = 'Texte sammeln – FreeStrummer'
   }, [])
 
   const process = (raw: string) => {
@@ -92,7 +92,7 @@ export function Collect() {
     <main className="page collect">
       <h1>Texte sammeln</h1>
       <p className="muted">
-        Ein Song nach dem anderen: Text suchen, Blatt übernehmen, fertig. Freestrummer erkennt den Song, speichert ihn und springt zum nächsten.
+        Ein Song nach dem anderen: Text suchen, Blatt übernehmen, fertig. FreeStrummer erkennt den Song, speichert ihn und springt zum nächsten.
       </p>
 
       {last && (
@@ -183,17 +183,17 @@ export function Collect() {
           <div>
             <h3>💻 Am Computer</h3>
             <ol>
-              <li>Einmalig: das Lesezeichen „🎸 An Freestrummer“ (unten) in die Lesezeichenleiste ziehen.</li>
+              <li>Einmalig: das Lesezeichen „🎸 An FreeStrummer“ (unten) in die Lesezeichenleiste ziehen.</li>
               <li>„Text suchen“, Akkordblatt öffnen.</li>
-              <li>Aufs Lesezeichen klicken. Fertig, Freestrummer zeigt den nächsten Song.</li>
+              <li>Aufs Lesezeichen klicken. Fertig, FreeStrummer zeigt den nächsten Song.</li>
             </ol>
           </div>
           <div>
             <h3>📱 Am Handy</h3>
             <ol>
               <li>„Text suchen“, Akkordblatt öffnen.</li>
-              <li>Alles markieren und kopieren (Android: auch „Teilen → Freestrummer“).</li>
-              <li>Zurück zu Freestrummer, „Kopiertes übernehmen“ antippen.</li>
+              <li>Alles markieren und kopieren (Android: auch „Teilen → FreeStrummer“).</li>
+              <li>Zurück zu FreeStrummer, „Kopiertes übernehmen“ antippen.</li>
             </ol>
           </div>
         </div>

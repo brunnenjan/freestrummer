@@ -40,8 +40,8 @@ export function Import() {
       <section className="import-share">
         <h2>Vom Handy teilen</h2>
         <p className="muted">
-          Leg Freestrummer auf den Home-Bildschirm (im Browser-Menü „Zum Startbildschirm hinzufügen“). Danach kannst du auf Android in jeder App
-          markierten Text über <b>Teilen → Freestrummer</b> direkt hierher schicken. Auf dem iPhone kopierst du den Text und tippst oben auf „Aus
+          Leg FreeStrummer auf den Home-Bildschirm (im Browser-Menü „Zum Startbildschirm hinzufügen“). Danach kannst du auf Android in jeder App
+          markierten Text über <b>Teilen → FreeStrummer</b> direkt hierher schicken. Auf dem iPhone kopierst du den Text und tippst oben auf „Aus
           Zwischenablage einfügen“.
         </p>
       </section>

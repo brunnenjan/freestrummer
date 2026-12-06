@@ -1,4 +1,4 @@
-# Freestrummer
+# FreeStrummer
 
 Freie Web-App für Gitarren-Akkordblätter und Fingerstyle-Tabs – sortiert nach Schwierigkeit, mit Auto-Scroll, Transponieren, Griffbildern und einem Editor für eigene Tabs.
 
@@ -37,18 +37,24 @@ Am Handy (im selben WLAN): `npm run dev -- --host` starten und die angezeigte �
 - **Schnell-Import** (`/einfuegen` und auf jeder Chart-Songseite „📋 Akkordblatt mit Text einfügen“): Akkordblatt kopieren und einfügen – Titel, Interpret, Kapo, Tonart, Stimmung und Abschnitte (`[Verse 1]` → „Strophe 1“) werden erkannt, Seiten-Kram wird entfernt. Gibt es den Song als Chart, wird die eigene Version damit verbunden (Genre, Album, Stimmumfang werden übernommen und auf Tonart/Kapo umgerechnet) und öffnet sich künftig zuerst. ChordPro- und Textdateien lassen sich auch mehrfach auf einmal importieren. Alles bleibt lokal im Browser.
 - **Texte nach und nach sammeln**:
   - „📋 Aus Zwischenablage einfügen“ liest das kopierte Akkordblatt mit einem Tipp ein (der Browser fragt beim ersten Mal nach Erlaubnis; sonst wie gewohnt ins Feld einfügen).
-  - **Teilen → Freestrummer** (Android, wenn die App auf dem Home-Bildschirm liegt): Text aus jeder App direkt an „Einfügen“ schicken (Web Share Target im Manifest, `?title=&text=` wird beim Start abgefangen). Auf dem iPhone gibt es das nicht, dort hilft der Zwischenablage-Knopf.
+  - **Teilen → FreeStrummer** (Android, wenn die App auf dem Home-Bildschirm liegt): Text aus jeder App direkt an „Einfügen“ schicken (Web Share Target im Manifest, `?title=&text=` wird beim Start abgefangen). Auf dem iPhone gibt es das nicht, dort hilft der Zwischenablage-Knopf.
   - **„Text fehlt noch“** unter „Einfügen“: Akkord-Charts ohne eigenen Text, zuerst „Übe ich“, „Kann ich“, Songs aus Listen, dann zuletzt angesehene; optional alle Charts. „Text einfügen“ öffnet direkt das Einfügefeld auf der Songseite (`?einfuegen=1`).
   - **Behalten**: Beim ersten Speichern bittet die App den Browser um dauerhaften Speicher (`navigator.storage.persist`). Ab drei neuen oder geänderten Songs, oder nach zwei Wochen, erinnert „Meine Songs“ ans Sichern. Ist der Speicher voll, sagt das Einfügen es, statt still zu scheitern.
 - **Sammelmodus** (`/sammeln`, Knopf „▶ Sammelmodus“ bei „Text fehlt noch“): ein Song nach dem anderen. „Text suchen“ öffnet eine Websuche („Titel Interpret chords“) in einem wiederverwendeten Tab, das Blatt kommt per Lesezeichen, „Teilen“, Zwischenablage oder Einfügen zurück und wird **sofort gespeichert**, dann folgt der nächste Song. Zuordnung über den Seitentitel (Seitennamen wie „@ Ultimate-Guitar.Com“ werden entfernt) zu einem Song der Warteschlange oder der Bibliothek, sonst zum aktuellen Song; ein fremder Titel wird nie falsch zugeordnet, sondern als eigener Song gespeichert. Rückgängig, Überspringen und „Alle Charts“ sind möglich. Solange der Sammelmodus aktiv ist (3 Stunden), landen Lesezeichen und Teilen dort statt unter „Einfügen“.
 - **Import und Export mit Formaterkennung** (`/einfuegen`):
-  - **Dateien importieren**: eine Fläche zum Reinziehen oder Auswählen, auch mehrere Dateien. Erkannt werden Freestrummer-Sicherung, ChordPro (.cho/.pro/.crd), OnSong, OpenSong-XML, OpenLyrics-XML, Songbook-Exporte als JSON (z. B. SongbookPro, Versionszeile davor ist egal), Textdateien und ZIP-Archive mit all dem (eigener ZIP-Leser, entpackt über `DecompressionStream`). Titel/Interpret notfalls aus dem Dateinamen („Interpret - Titel.txt“). Doppelte werden übersprungen, passende Songs mit der Bibliothek verbunden. Ein Bericht zeigt pro Datei, was erkannt wurde. PDF, Guitar Pro, Bilder und Audio werden freundlich abgelehnt.
+  - **Dateien importieren**: eine Fläche zum Reinziehen oder Auswählen, auch mehrere Dateien. Erkannt werden FreeStrummer-Sicherung, ChordPro (.cho/.pro/.crd), OnSong, OpenSong-XML, OpenLyrics-XML, Songbook-Exporte als JSON (z. B. SongbookPro, Versionszeile davor ist egal), Textdateien und ZIP-Archive mit all dem (eigener ZIP-Leser, entpackt über `DecompressionStream`). Titel/Interpret notfalls aus dem Dateinamen („Interpret - Titel.txt“). Doppelte werden übersprungen, passende Songs mit der Bibliothek verbunden. Ein Bericht zeigt pro Datei, was erkannt wurde. PDF, Guitar Pro, Bilder und Audio werden freundlich abgelehnt.
   - **Alles sichern**: eine Datei mit Songs, Listen, Profil/Stimmlage, „Übe ich“/„Kann ich“ und Einstellungen (alle `saitenblatt.*`-Schlüssel). Am Handy über „Teilen“ (Dateien, iCloud, AirDrop), am Computer als Download. Wiederherstellen = dieselbe Datei importieren.
   - **ChordPro-Dateien**: alle eigenen Songs als ZIP mit `.cho`-Dateien für andere Song-Apps.
-  - **Lesezeichen „🎸 An Freestrummer“** (Computer): markierten Text einer Webseite (oder den größten `<pre>`-Block) per Klick an „Einfügen“ schicken. Nutzt denselben Weg wie „Teilen“ (`?title=&text=`) und zeigt auf die Adresse, unter der die App gerade läuft.
+  - **Lesezeichen „🎸 An FreeStrummer“** (Computer): markierten Text einer Webseite (oder den größten `<pre>`-Block) per Klick an „Einfügen“ schicken. Nutzt denselben Weg wie „Teilen“ (`?title=&text=`) und zeigt auf die Adresse, unter der die App gerade läuft.
 - **Tipps für Einsteiger** (`/tipps`): Griffbilder lesen, erste Akkorde, Wechsel- und Rhythmus-Training, Singen & Spielen. Auf jeder Songseite zusätzlich „Tipps für diesen Song“ (neue und schwere Griffe, Vereinfachen/Kapo, Wechsel-Übung, Start-Tempo).
 - **Editor**: erkennt eingefügte Tabs und das übliche Format „Akkordzeile über Textzeile“ automatisch.
 - Hell-/Dunkel-Modus, für Handy optimiert, offline nutzbar (Service Worker im Produktions-Build).
+
+## Online (GitHub Pages)
+
+Die App läuft unter **https://brunnenjan.github.io/freestrummer/**. Veröffentlichen mit `npm run deploy` (Tests, Build, Push des Ergebnisses auf den Branch `gh-pages`, siehe `scripts/deploy.sh`). Dank `base: './'` und HashRouter funktionieren alle Pfade auch im Unterordner. Über HTTPS gehen auch Zwischenablage, „Zum Home-Bildschirm“ (offline) und „Teilen → FreeStrummer“.
+
+Logo und Icons neu erzeugen: `python3 scripts/make_logo.py` und `python3 scripts/make_app_icons.py`.
 
 ## Tests
 
@@ -123,7 +129,7 @@ Griffe stehen in `src/lib/chords.ts`: offene Griffe in `OPEN`, verschiebbare Bar
 
 Bitte nur Songs aufnehmen, deren Melodie **und** Text gemeinfrei sind (in der Regel: Urheber:in seit mehr als 70 Jahren verstorben oder traditionell), und eigene Arrangements schreiben – keine Transkriptionen von Tab-Seiten oder aus Notenausgaben kopieren. Urheberrechtlich geschützte Songs brauchen eine Lizenz. Das gilt auch für „kostenlose“ Tabs auf Tab-Seiten: Das sind meist Abschriften geschützter Songs. Legale Quellen für gemeinfreie Stücke (IMSLP, Mutopia, ClassTab) sind in der Bibliothek verlinkt.
 
-Für **geschützte Pop-Songs** enthält Freestrummer nur **Akkord-Charts** (`chordsOnly: true`): Abschnitte, Akkordfolgen, Anschlag und Kapo – Akkordfolgen allein sind nicht schutzfähig. Liedtexte, Melodien, Riffs und Tabs dieser Songs dürfen nicht ergänzt werden. Den Text kennt man oder findet ihn in lizenzierten Quellen.
+Für **geschützte Pop-Songs** enthält FreeStrummer nur **Akkord-Charts** (`chordsOnly: true`): Abschnitte, Akkordfolgen, Anschlag und Kapo – Akkordfolgen allein sind nicht schutzfähig. Liedtexte, Melodien, Riffs und Tabs dieser Songs dürfen nicht ergänzt werden. Den Text kennt man oder findet ihn in lizenzierten Quellen.
 
 ### Eigene Songs: nur privat und lokal
 

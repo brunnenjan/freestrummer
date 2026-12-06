@@ -1,10 +1,10 @@
 {
-  "name": "Freestrummer – Akkorde & Tabs",
-  "short_name": "Freestrummer",
+  "name": "FreeStrummer – Free Tabs & Chords",
+  "short_name": "FreeStrummer",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f5f1e8",
-  "theme_color": "#1f6f5c",
+  "background_color": "#ffffff",
+  "theme_color": "#1c1c1c",
   "lang": "de",
   "icons": [
     {

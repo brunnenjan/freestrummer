@@ -1,5 +1,5 @@
 // Offline-Cache: App-Hülle + gebaute Dateien. Seiten: erst Netz, dann Cache. Assets: erst Cache.
-const CACHE = 'freestrummer-v2'
+const CACHE = 'freestrummer-v3'
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './favicon.svg', './manifest.webmanifest'])))

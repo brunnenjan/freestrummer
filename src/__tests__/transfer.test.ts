@@ -76,7 +76,7 @@ describe('Formaterkennung', () => {
     const [d] = detectText('dataFile.txt', json)
     expect(d.format).toBe('songbook-json')
   })
-  it('erkennt eine Freestrummer-Sicherung samt Einstellungen', () => {
+  it('erkennt eine FreeStrummer-Sicherung samt Einstellungen', () => {
     const song = { id: 'eigen-x', title: 'X', artist: 'Y', source: '[G]x', difficulty: 'beginner', type: 'chords', custom: true }
     const [d] = detectText('backup.json', JSON.stringify({ app: 'freestrummer', songs: [song], lists: [], settings: { 'saitenblatt.profile.v1': '{}' } }))
     expect(d.format).toBe('freestrummer')

@@ -78,7 +78,7 @@ export function Sing() {
     <main className="page sing">
       <h1>Zum Singen</h1>
       <p className="muted">
-        Wähle deine Stimmlage – Freestrummer sucht für jeden Song die Tonart, in der die Melodie bequem in deiner Stimme liegt, und stellt sie
+        Wähle deine Stimmlage – FreeStrummer sucht für jeden Song die Tonart, in der die Melodie bequem in deiner Stimme liegt, und stellt sie
         beim Öffnen direkt ein. Bei Frauen- und Männerstimmen wird automatisch eine Oktave versetzt.
       </p>
 

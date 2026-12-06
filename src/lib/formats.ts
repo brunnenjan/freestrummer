@@ -16,7 +16,7 @@ export type Format =
   | 'unsupported'
 
 export const FORMAT_LABEL: Record<Format, string> = {
-  freestrummer: 'Freestrummer-Sicherung',
+  freestrummer: 'FreeStrummer-Sicherung',
   chordpro: 'ChordPro',
   onsong: 'OnSong',
   opensong: 'OpenSong',

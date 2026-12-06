@@ -4,7 +4,7 @@ export function About() {
   return (
     <main className="page about-page">
       <h1>Rechtliches &amp; Über</h1>
-      <p className="muted">Freestrummer ist eine kostenlose Gitarren-App ohne Anmeldung, ohne Werbung und ohne Server für deine Daten.</p>
+      <p className="muted">FreeStrummer ist eine kostenlose Gitarren-App ohne Anmeldung, ohne Werbung und ohne Server für deine Daten.</p>
 
       <section className="tip-card">
         <h2>Songs in der App</h2>
